@@ -2,6 +2,7 @@
 
 import { Check, X } from "lucide-react"
 import Image from "next/image"
+import type { CSSProperties } from "react"
 import {
   AlertDialog,
   AlertDialogContent,
@@ -36,6 +37,20 @@ const IMAGE_ROW_HEIGHT_BY_PART: Partial<Record<PartDesignKey, number>> = {
   buttonPatti: 170,
 }
 
+// The modal always fits the screen without scrolling: size rows and image rows
+// keep their normal height when there is room, and shrink together when there
+// isn't. These are the pixels around them that don't shrink.
+const MODAL_MAX_HEIGHT = "97dvh"
+const MODAL_CHROME_PX = 84 // padding, border, title and the gap under it
+const FOOTER_PX = 32 // "5 Buttons" row, Button Patti only
+const SIZE_LISTS_CHROME_PX = 60 // both lists' headers and borders, and the gap between
+const SIZE_ROW_PX = 21
+const IMAGE_GAP_PX = 10
+
+function fitRowHeight(maxPx: number, rows: number, fixedPx: number): string {
+  return `min(${maxPx}px, calc((${MODAL_MAX_HEIGHT} - ${fixedPx}px) / ${rows}))`
+}
+
 interface PartDesignPickerModalProps {
   open: boolean
   row: PartDesignRowState | null
@@ -47,7 +62,7 @@ interface PartDesignPickerModalProps {
 // Opened from the Urdu label button on each part-design row (bazu / kuf /
 // button patti / jaib). Images are laid out left-to-right, wrapping at
 // IMAGE_COLUMNS per row, in a flex row alongside the two size scroll-lists --
-// each list is a fixed height (see SizeOptionList) rather than stretched to
+// each list keeps its own height (see SizeOptionList) rather than stretched to
 // match the image grid, so a short image grid (e.g. bazu/kuf's 2 rows) won't
 // squeeze the size lists down below a usable row count.
 //
@@ -66,6 +81,11 @@ export function PartDesignPickerModal({ open, row, onOpenChange, onChange, fiveB
   const imageRowHeight = IMAGE_ROW_HEIGHT_BY_PART[row.key] ?? DEFAULT_IMAGE_ROW_HEIGHT
   const sizeConfig = PART_DESIGN_SIZE_CONFIG[row.key]
   const hasFiveButtons = row.key === "buttonPatti"
+  const fixedPx = MODAL_CHROME_PX + (hasFiveButtons ? FOOTER_PX : 0)
+  const imageRows = Math.ceil(images.length / imageColumns)
+  const fittedImageHeight = fitRowHeight(imageRowHeight, imageRows, fixedPx + (imageRows - 1) * IMAGE_GAP_PX)
+  const sizeRows = sizeConfig.size1Options.length + sizeConfig.size2Options.length
+  const sizeRowHeight = fitRowHeight(SIZE_ROW_PX, sizeRows, fixedPx + SIZE_LISTS_CHROME_PX)
   const canClear = Boolean(designNo || size1 || size2 || (hasFiveButtons && fiveButtonsItem.checked))
 
   function handleClear() {
@@ -77,7 +97,10 @@ export function PartDesignPickerModal({ open, row, onOpenChange, onChange, fiveB
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="relative max-h-[95vh] w-full max-w-[820px] gap-3 overflow-y-auto rounded-[10px] border border-[#DDD8CC] bg-white p-5 shadow-xl">
+      <AlertDialogContent
+        style={{ maxHeight: MODAL_MAX_HEIGHT }}
+        className="relative w-full max-w-[820px] gap-3 overflow-y-auto rounded-[10px] border border-[#DDD8CC] bg-white p-5 shadow-xl"
+      >
         <button
           type="button"
           aria-label="Close"
@@ -104,7 +127,7 @@ export function PartDesignPickerModal({ open, row, onOpenChange, onChange, fiveB
         </AlertDialogHeader>
 
         <div className="flex items-start gap-3">
-          <div className="grid flex-1 gap-2.5" style={{ gridTemplateColumns: `repeat(${imageColumns}, 1fr)`, gridAutoRows: `${imageRowHeight}px` }}>
+          <div className="grid flex-1 gap-2.5" style={{ gridTemplateColumns: `repeat(${imageColumns}, 1fr)`, gridAutoRows: fittedImageHeight }}>
             {images.map((image, i) => {
               const selected = designNo === image.value
               return (
@@ -137,7 +160,7 @@ export function PartDesignPickerModal({ open, row, onOpenChange, onChange, fiveB
             })}
           </div>
 
-          <div className="flex w-[170px] shrink-0 flex-col gap-2">
+          <div className="flex w-[170px] shrink-0 flex-col gap-2" style={{ "--size-row": sizeRowHeight } as CSSProperties}>
             <SizeOptionList label={sizeConfig.size1Label} options={sizeConfig.size1Options} value={size1} onChange={(v) => onChange("size1", v)} />
             <SizeOptionList label={sizeConfig.size2Label} options={sizeConfig.size2Options} value={size2} onChange={(v) => onChange("size2", v)} />
           </div>
@@ -171,8 +194,8 @@ interface SizeOptionListProps {
 // Deliberately not a <select>/dropdown — a bordered list of always-visible
 // option buttons, per spec. Rows are tight and stacked with hairline dividers
 // (not spaced-out pills), and the two lists stack in a single column. Each
-// list shows every option at full height, with no inner scroll (the modal
-// itself only scrolls as a last resort on a very short viewport).
+// list shows every option with no inner scroll; --size-row (set by the modal)
+// is the row height that makes both lists fit the screen.
 function SizeOptionList({ label, options, value, onChange }: SizeOptionListProps) {
   return (
     <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[5px] border border-[#DDD8CC] bg-white">
@@ -187,7 +210,7 @@ function SizeOptionList({ label, options, value, onChange }: SizeOptionListProps
             aria-pressed={value === option}
             onClick={() => onChange(value === option ? "" : option)}
             className={cn(
-              "block w-full shrink-0 px-1 py-[1px] text-center text-[14px] leading-[18px] font-semibold whitespace-nowrap",
+              "flex h-(--size-row) w-full shrink-0 items-center justify-center px-1 text-[length:min(14px,calc(var(--size-row)*0.85))] leading-none font-semibold whitespace-nowrap",
               value === option ? "bg-[#1F2A44] text-white" : "text-[#1B2233] hover:bg-[#F1EEE6]"
             )}
           >
