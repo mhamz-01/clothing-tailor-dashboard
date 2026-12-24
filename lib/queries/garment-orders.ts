@@ -141,7 +141,7 @@ export async function searchClients(query: ClientSearchQuery): Promise<ClientRow
 const CLIENT_SUGGESTION_LIMIT = 20
 
 // As-you-type suggestions for the client strip; the text can match anywhere.
-export async function suggestClients(field: ClientSuggestionField, text: string): Promise<ClientRow[]> {
+export async function suggestClients(field: ClientSuggestionField, text: string, signal: AbortSignal): Promise<ClientRow[]> {
   const supabase = createClient()
   const column = field === "clientName" ? "client_name" : "phone_no"
   // Typed % and _ are literal characters, not ilike wildcards.
@@ -153,6 +153,7 @@ export async function suggestClients(field: ClientSuggestionField, text: string)
     .ilike(column, `%${literal}%`)
     .order(column)
     .limit(CLIENT_SUGGESTION_LIMIT)
+    .abortSignal(signal)
   if (error) throw new Error(error.message)
   return (data ?? []).map(toClientRow)
 }
