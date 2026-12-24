@@ -54,6 +54,8 @@ interface PartDesignPickerModalProps {
 // Every pick is written straight through `onChange` into the form's own
 // state -- there is no local draft and no Save/Cancel step, so closing the
 // dialog by any route (the X, Esc, the backdrop) keeps whatever was picked.
+// Clicking a picked design/size again deselects it; Clear empties everything
+// this modal shows, including 5 Buttons on Button Patti.
 export function PartDesignPickerModal({ open, row, onOpenChange, onChange, fiveButtonsItem }: PartDesignPickerModalProps) {
   if (!row) return null
 
@@ -63,6 +65,15 @@ export function PartDesignPickerModal({ open, row, onOpenChange, onChange, fiveB
   const imageColumns = IMAGE_COLUMNS_BY_PART[row.key] ?? DEFAULT_IMAGE_COLUMNS
   const imageRowHeight = IMAGE_ROW_HEIGHT_BY_PART[row.key] ?? DEFAULT_IMAGE_ROW_HEIGHT
   const sizeConfig = PART_DESIGN_SIZE_CONFIG[row.key]
+  const hasFiveButtons = row.key === "buttonPatti"
+  const canClear = Boolean(designNo || size1 || size2 || (hasFiveButtons && fiveButtonsItem.checked))
+
+  function handleClear() {
+    onChange("designNo", "")
+    onChange("size1", "")
+    onChange("size2", "")
+    if (hasFiveButtons && fiveButtonsItem.checked) fiveButtonsItem.onChange()
+  }
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -74,6 +85,14 @@ export function PartDesignPickerModal({ open, row, onOpenChange, onChange, fiveB
           className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-[5px] text-[#1B2233] hover:bg-[#F1EEE6]"
         >
           <X className="size-5" />
+        </button>
+        <button
+          type="button"
+          onClick={handleClear}
+          disabled={!canClear}
+          className="absolute top-3 right-13 h-8 rounded-[5px] border border-[#A12B1D] bg-[#FBECEA] px-3 text-[13px] font-bold text-[#A12B1D] hover:bg-[#F5D9D5] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#FBECEA]"
+        >
+          Clear
         </button>
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2 text-[14px] font-bold text-[#1B2233]">
@@ -92,7 +111,8 @@ export function PartDesignPickerModal({ open, row, onOpenChange, onChange, fiveB
                 <button
                   key={image.value}
                   type="button"
-                  onClick={() => onChange("designNo", image.value)}
+                  aria-pressed={selected}
+                  onClick={() => onChange("designNo", selected ? "" : image.value)}
                   style={{ gridColumn: (i % imageColumns) + 1, gridRow: Math.floor(i / imageColumns) + 1 }}
                   className={cn(
                     "relative overflow-hidden rounded-[6px] border-2 bg-[#FBFAF6] p-1.5",
@@ -123,7 +143,7 @@ export function PartDesignPickerModal({ open, row, onOpenChange, onChange, fiveB
           </div>
         </div>
 
-        {row.key === "buttonPatti" && (
+        {hasFiveButtons && (
           <AlertDialogFooter className="items-center gap-2">
             <label className="mr-auto flex cursor-pointer items-center gap-1.5 text-[13px] font-semibold text-[#1B2233]">
               <input
@@ -164,7 +184,8 @@ function SizeOptionList({ label, options, value, onChange }: SizeOptionListProps
           <button
             key={option}
             type="button"
-            onClick={() => onChange(option)}
+            aria-pressed={value === option}
+            onClick={() => onChange(value === option ? "" : option)}
             className={cn(
               "block w-full shrink-0 px-1 py-[1px] text-center text-[14px] leading-[18px] font-semibold whitespace-nowrap",
               value === option ? "bg-[#1F2A44] text-white" : "text-[#1B2233] hover:bg-[#F1EEE6]"

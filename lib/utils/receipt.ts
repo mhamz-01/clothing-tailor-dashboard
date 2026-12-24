@@ -11,7 +11,7 @@
 // to what prints (see ReceiptPreviewDialog).
 
 import { escapeHtml } from "@/lib/utils/html"
-import { printHtmlInPopup } from "@/lib/utils/print-window"
+import { printHtml } from "@/lib/utils/print-window"
 
 export interface ReceiptData {
   // Kept for the print popup's own window/tab title only -- not shown on the
@@ -124,6 +124,6 @@ export function buildReceiptHtml(data: ReceiptData, paperWidthMm = 80): string {
 // Opens the receipt in its own popup so its 80mm @page rule governs that print
 // job in isolation. See lib/utils/print-window.ts -- printing waits for the
 // logo to load and decode inside the popup before the dialog opens.
-export function printReceiptHtml(html: string): void {
-  printHtmlInPopup(html, "width=400,height=640")
+export function printReceiptHtml(html: string): Promise<void> {
+  return printHtml(html)
 }

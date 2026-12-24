@@ -41,6 +41,24 @@ export interface ClientSearchQuery {
   phoneNo?: string
 }
 
+// Client strip fields that offer an as-you-type drop list (not Client No., by client request).
+export type ClientSuggestionField = "clientName" | "phoneNo"
+
+// One past order in the client strip's Last Order dropdown.
+export interface ClientOrderSummary {
+  orderId: number
+  bookDate: string
+  deliveryDate: string
+  quantity: number
+  tailoringAmount: number
+  clothAmount: number
+  shillingAmt: number
+  othersAmt: number
+  totalAmt: number
+  advanceAmt: number
+  balanceAmt: number
+}
+
 export interface OrderMeasurementsInput {
   lambai: number | null
   chaati: number | null
@@ -90,9 +108,8 @@ export interface LatestOrderPartDesign {
 
 export interface LatestClientOrder {
   recordNo: number
-  // garment_orders.created_at of that order -- its Book Date, shown as
-  // "Last Order" in the client strip.
-  createdAt: string
+  // Book Date of that order, shown as "Last Order" in the client strip.
+  bookDate: string
   clientName: string
   phoneNo: string
   measurements: LatestOrderMeasurements
@@ -139,6 +156,7 @@ export interface CreateShalwarKameezOrderInput {
   phoneNo: string
   orderType: string
   quantity: number
+  bookDate: string
   deliveryDate: string
   tailoringAmount: number
   clothAmount: number

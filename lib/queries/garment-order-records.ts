@@ -26,7 +26,7 @@ interface GarmentOrderJson {
   phone_no: string
   quantity: number
   delivery_date: string
-  created_at: string
+  book_date: string
   tailoring_amount: number
   cloth_amount: number
   shilling_amt: number
@@ -47,7 +47,7 @@ function toRecord(json: GarmentOrderJson): GarmentOrderRecord {
     phoneNo: json.phone_no,
     quantity: json.quantity,
     deliveryDate: json.delivery_date,
-    createdAt: json.created_at,
+    bookDate: json.book_date,
     tailoringAmount: Number(json.tailoring_amount),
     clothAmount: Number(json.cloth_amount),
     shillingAmt: Number(json.shilling_amt),
@@ -74,6 +74,7 @@ export async function createGarmentOrder(garment: GarmentKey, input: CreateGarme
     p_client_name: input.clientName,
     p_phone_no: input.phoneNo,
     p_quantity: input.quantity,
+    p_book_date: input.bookDate,
     p_delivery_date: input.deliveryDate,
     p_tailoring_amount: input.tailoringAmount,
     p_cloth_amount: input.clothAmount,

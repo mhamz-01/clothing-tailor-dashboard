@@ -1,14 +1,16 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type KeyboardEvent } from "react"
 import { AddClientModal } from "@/components/tailor-shared/add-client-modal"
 import { ClientNoInput } from "@/components/tailor-shared/client-no-input"
+import { ClientSuggestionList } from "@/components/tailor-shared/client-suggestion-list"
+import { LastOrderDropdown } from "@/components/tailor-shared/last-order-dropdown"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useClientSuggestions } from "@/hooks/shared/use-client-suggestions"
 import { FIELD_CLASS } from "@/lib/constants/tailor-form"
 import { cn } from "@/lib/utils"
-import { formatDueDate } from "@/lib/utils/date"
-import type { ClientRow } from "@/types/garment-order"
+import type { ClientRow, ClientSuggestionField } from "@/types/garment-order"
 
 interface ClientNoValidation {
   status: "idle" | "checking" | "ok" | "invalid_format" | "existing"
@@ -99,9 +101,61 @@ export function ClientLookupSection({
   orderType,
 }: ClientLookupSectionProps) {
   const [isAddClientOpen, setIsAddClientOpen] = useState(false)
+  const suggestions = useClientSuggestions()
+  const [activeIndex, setActiveIndex] = useState(-1)
+
+  function suggest(field: ClientSuggestionField, value: string) {
+    setActiveIndex(-1)
+    suggestions.type(field, value)
+  }
+
+  function selectSuggestion(client: ClientRow) {
+    suggestions.close()
+    onSelectExistingClient(client)
+  }
+
+  // Runs in the capture phase, ahead of the inputs' own key handling: with a
+  // row highlighted Enter picks it; otherwise Enter closes the list and falls
+  // through to the field's normal search.
+  function handleSuggestionKeys(e: KeyboardEvent, field: ClientSuggestionField) {
+    if (e.key === "Enter") {
+      const picked = suggestions.openField === field ? suggestions.clients[activeIndex] : undefined
+      if (picked) {
+        e.preventDefault()
+        e.stopPropagation()
+        selectSuggestion(picked)
+      } else {
+        suggestions.close()
+      }
+      return
+    }
+    if (suggestions.openField !== field) return
+    if (e.key === "Escape") {
+      e.preventDefault()
+      suggestions.close()
+    } else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && suggestions.clients.length > 0) {
+      e.preventDefault()
+      const last = suggestions.clients.length - 1
+      setActiveIndex((i) => (e.key === "ArrowDown" ? (i >= last ? 0 : i + 1) : i <= 0 ? last : i - 1))
+    }
+  }
+
+  function renderSuggestions(field: ClientSuggestionField) {
+    if (suggestions.openField !== field) return null
+    return (
+      <ClientSuggestionList
+        clients={suggestions.clients}
+        isLoading={suggestions.isLoading}
+        isError={suggestions.isError}
+        activeIndex={activeIndex}
+        onSelect={selectSuggestion}
+      />
+    )
+  }
 
   return (
-    <div className="shrink-0 rounded-lg border border-[#857F70] bg-white px-2.5 py-2 shadow-[0_1px_3px_rgba(31,42,68,0.12)]">
+    // relative z-20: the drop list has to paint over the panels below the strip.
+    <div className="relative z-20 shrink-0 rounded-lg border border-[#857F70] bg-white px-2.5 py-2 shadow-[0_1px_3px_rgba(31,42,68,0.12)]">
       <div className="grid grid-cols-[auto_1fr_auto_1fr_auto_1fr] items-center gap-x-2.5 gap-y-1.5">
         <Label className={rowLabel}>Client No.</Label>
         <div className="flex flex-col gap-0.5">
@@ -157,11 +211,15 @@ export function ClientLookupSection({
         </div>
 
         <Label className={rowLabel}>Client Name</Label>
-        <div className="col-span-3
-         flex gap-1">
+        <div className="relative col-span-3 flex gap-1" onKeyDownCapture={(e) => handleSuggestionKeys(e, "clientName")}>
           <Input
             value={clientName}
-            onChange={(e) => onClientNameChange(e.target.value)}
+            onChange={(e) => {
+              onClientNameChange(e.target.value)
+              suggest("clientName", e.target.value)
+            }}
+            onBlur={() => suggestions.close("clientName")}
+            autoComplete="off"
             onKeyDown={(e) => e.key === "Enter" && onSearchClientName()}
             placeholder="Enter client name"
             className={field}
@@ -174,16 +232,22 @@ export function ClientLookupSection({
           >
             <SearchIcon />
           </button>
+          {renderSuggestions("clientName")}
         </div>
         <Label className={rowLabel}>P-Bal</Label>
         <Input type="number" value={pBal} onChange={(e) => onPBalChange(e.target.value)} className={cn(field, "text-right tabular-nums")} />
 
         <Label className={rowLabel}>Phone No.</Label>
-        <div className="col-span-3 flex gap-1">
+        <div className="relative col-span-3 flex gap-1" onKeyDownCapture={(e) => handleSuggestionKeys(e, "phoneNo")}>
           <Input
             type="tel"
             value={phoneNo}
-            onChange={(e) => onPhoneNoChange(e.target.value)}
+            onChange={(e) => {
+              onPhoneNoChange(e.target.value)
+              suggest("phoneNo", e.target.value)
+            }}
+            onBlur={() => suggestions.close("phoneNo")}
+            autoComplete="off"
             onKeyDown={(e) => e.key === "Enter" && onSearchPhone()}
             placeholder="03XXXXXXXXX"
             className={cn(field, "tabular-nums")}
@@ -196,15 +260,15 @@ export function ClientLookupSection({
           >
             <SearchIcon />
           </button>
+          {renderSuggestions("phoneNo")}
         </div>
 
         {/* Fills the strip's last free cell, under P-Bal. */}
         <Label className={rowLabel}>Last Order</Label>
-        <Input
-          value={formatDueDate(lastOrderDate || null)}
-          readOnly
-          tabIndex={-1}
-          title="Book Date of this client's most recent order"
+        <LastOrderDropdown
+          clientNo={clientNo}
+          garmentType={orderType ?? "kameez_shalwar"}
+          lastOrderDate={lastOrderDate}
           className={cn(field, "bg-[#F1EEE6] tabular-nums text-[#444C60]")}
         />
       </div>

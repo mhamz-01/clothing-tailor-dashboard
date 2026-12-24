@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useRouter } from "next/navigation"
 import { useRef, useState } from "react"
+import { usePrintWithSave } from "@/hooks/garment-order/use-print-with-save"
 import { useButtonPrices } from "@/hooks/shalwar-kameez/use-button-prices"
 import { usePricingSettings } from "@/hooks/shalwar-kameez/use-pricing-settings"
 import { createShalwarKameezOrder, fetchLatestOrderForClient, fetchNextRecordNo, searchClients } from "@/lib/queries/garment-orders"
@@ -30,9 +31,9 @@ import {
   STYLE_FLAG_DB_CODES,
   VALID_COLLAR_TYPE_CODES,
 } from "@/lib/constants/shalwar-kameez"
-import { addDaysToDateInputValue, dateInputValueFromTimestamp, formatDueDate, todayDateInputValue } from "@/lib/utils/date"
+import { addDaysToDateInputValue, formatDueDate, todayDateInputValue } from "@/lib/utils/date"
 import { formatSizeLabel } from "@/lib/utils/format-size"
-import { buildOrderSheetHtml, printOrderSheetHtml } from "@/lib/utils/order-sheet"
+import { buildOrderSheetHtml } from "@/lib/utils/order-sheet"
 import { buildReceiptHtml, printReceiptHtml } from "@/lib/utils/receipt"
 import type {
   BasicCheckKey,
@@ -184,6 +185,10 @@ export function useShalwarKameezForm() {
   // compared against the live state to decide whether Prev/Next needs to
   // warn before discarding in-progress edits (see hasUnsavedChanges).
   const lastSnapshotRef = useRef(snapshotEditableState(state))
+  // Snapshot of the order as last saved, or null once another client/blank form
+  // replaces it -- lets Print skip its "save this too?" question for an order
+  // that is already on file (saving again would file a duplicate record).
+  const savedSnapshotRef = useRef<string | null>(null)
   const [clientHistory, setClientHistory] = useState<ClientHistoryState>({ entries: [], index: -1 })
   const [pendingNav, setPendingNav] = useState<"prev" | "next" | null>(null)
   const [receiptPreviewOpen, setReceiptPreviewOpen] = useState(false)
@@ -237,7 +242,10 @@ export function useShalwarKameezForm() {
       setLastAppliedButton({ code: state.radios.button, price: currentButtonPrice })
       setState((prev) => {
         const updatedOthersAmt = amountOrDefault(prev.order.othersAmt, pricingSettings?.defaultOthersAmount ?? 0) + delta
-        return { ...prev, order: { ...prev.order, othersAmt: updatedOthersAmt === 0 ? "" : String(updatedOthersAmt) } }
+        const next = { ...prev, order: { ...prev.order, othersAmt: updatedOthersAmt === 0 ? "" : String(updatedOthersAmt) } }
+        // This adjustment isn't the tailor's edit: a form with nothing unsaved stays that way.
+        if (lastSnapshotRef.current === snapshotEditableState(prev)) lastSnapshotRef.current = snapshotEditableState(next)
+        return next
       })
     }
   }
@@ -247,6 +255,7 @@ export function useShalwarKameezForm() {
     onSuccess: (_orderId, input) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.clientLatestOrder(input.clientNo) })
       queryClient.invalidateQueries({ queryKey: queryKeys.clientByNo(input.clientNo) })
+      queryClient.removeQueries({ queryKey: queryKeys.clientOrdersOfClient(input.clientNo) })
       queryClient.invalidateQueries({ queryKey: queryKeys.nextRecordNo })
     },
   })
@@ -289,6 +298,7 @@ export function useShalwarKameezForm() {
   // a fresh Client No match, Name/Phone search, Add Client's "already on
   // file" pick, and Prev/Next stepping to a history entry.
   function applyLatestOrder(data: LatestClientOrder) {
+    savedSnapshotRef.current = null
     const flagCodes = new Set(data.styleFlagCodes)
     const partByType = new Map(data.partDesigns.map((part) => [part.partType, part]))
 
@@ -296,7 +306,7 @@ export function useShalwarKameezForm() {
       const next: ShalwarKameezFormState = {
         ...prev,
         recordNo: String(data.recordNo),
-        lastOrderDate: data.createdAt ? dateInputValueFromTimestamp(data.createdAt) : "",
+        lastOrderDate: data.bookDate,
         clientName: data.clientName,
         phoneNo: data.phoneNo,
         measurements: {
@@ -359,6 +369,7 @@ export function useShalwarKameezForm() {
   // the row lookup (and primes the cache with it) when the caller already
   // has it in hand, e.g. picked from Add Client's match table.
   async function loadClientIntoForm(clientNo: string, knownClient?: ClientRow) {
+    savedSnapshotRef.current = null
     deliveryDateTouchedRef.current = false
     searchMatchedClientNoRef.current = clientNo
     if (knownClient) queryClient.setQueryData(queryKeys.clientByNo(clientNo), [knownClient])
@@ -454,6 +465,7 @@ export function useShalwarKameezForm() {
   // whatever number was previously loaded/previewed is no longer the right
   // next number to show (same as Clear -- see clearForm below).
   function resetFormKeepingIdentity(overrides: { clientNo: string; clientName: string; phoneNo: string }) {
+    savedSnapshotRef.current = null
     deliveryDateTouchedRef.current = false
     setLastAppliedButton(null)
     setState((prev) => {
@@ -579,6 +591,7 @@ export function useShalwarKameezForm() {
   // this same wipe-and-refresh (e.g. handleClientDeleted below saying *why*
   // the form just emptied out, instead of the generic "Cleared").
   function clearForm(message = "Cleared", kind: StatusKind = "info") {
+    savedSnapshotRef.current = null
     deliveryDateTouchedRef.current = false
     setLastAppliedButton(null)
     const fresh = createInitialState()
@@ -610,21 +623,28 @@ export function useShalwarKameezForm() {
     const normalized = clientNo.trim().toUpperCase()
     queryClient.removeQueries({ queryKey: queryKeys.clientByNo(normalized) })
     queryClient.removeQueries({ queryKey: queryKeys.clientLatestOrder(normalized) })
+    queryClient.removeQueries({ queryKey: queryKeys.clientOrdersOfClient(normalized) })
     if (state.clientNo.trim().toUpperCase() !== normalized) return
     clearForm("Client deleted — form cleared.", "info")
   }
 
-  async function handleSave() {
+  function getSaveError(): string | null {
     if (!state.clientNo.trim() || !state.clientName.trim() || !state.phoneNo.trim()) {
-      flashStatus("Client No, Client Name, and Phone No are required.", "error")
-      return
+      return "Client No, Client Name, and Phone No are required."
     }
+    if (!CLIENT_NO_PATTERN.test(state.clientNo.trim())) return "Client No must be a letter-number, e.g. A-1."
+    if (!state.bookDate) return "Book Date is required."
+    return null
+  }
 
-    const normalizedClientNo = state.clientNo.trim().toUpperCase()
-    if (!CLIENT_NO_PATTERN.test(normalizedClientNo)) {
-      flashStatus("Client No must be a letter-number, e.g. A-1.", "error")
-      return
+  // Resolves to the new Record No., or null if nothing was saved.
+  async function handleSave(): Promise<number | null> {
+    const problem = getSaveError()
+    if (problem) {
+      flashStatus(problem, "error")
+      return null
     }
+    const normalizedClientNo = state.clientNo.trim().toUpperCase()
     // Existing Client No is not an error -- create_shalwar_kameez_order
     // upserts the client and files a new order under them (a returning
     // customer). If the debounce hasn't resolved yet (fast submit), do a
@@ -669,6 +689,7 @@ export function useShalwarKameezForm() {
       phoneNo: state.phoneNo.trim(),
       orderType: "kameez_shalwar",
       quantity,
+      bookDate: state.bookDate,
       deliveryDate,
       tailoringAmount,
       clothAmount,
@@ -709,9 +730,12 @@ export function useShalwarKameezForm() {
         lastSnapshotRef.current = snapshotEditableState(next)
         return next
       })
+      savedSnapshotRef.current = snapshotEditableState(state)
       pushClientHistory(normalizedClientNo)
+      return orderId
     } catch (error) {
       flashStatus(errorMessage(error), "error")
+      return null
     }
   }
 
@@ -719,6 +743,7 @@ export function useShalwarKameezForm() {
   // shared by name/phone search once resolved to exactly one client, and by
   // the multi-match picker's row click (see clientMatchPicker below).
   function applyResolvedClient(client: ClientRow) {
+    savedSnapshotRef.current = null
     const normalized = client.clientNo.toUpperCase()
     queryClient.setQueryData(queryKeys.clientByNo(normalized), [client])
     searchMatchedClientNoRef.current = normalized
@@ -881,11 +906,7 @@ export function useShalwarKameezForm() {
     setReceiptPreviewOpen(false)
   }
   function confirmPrintReceipt() {
-    try {
-      printReceiptHtml(receiptHtml)
-    } catch (error) {
-      flashStatus(errorMessage(error), "error")
-    }
+    printReceiptHtml(receiptHtml).catch((error) => flashStatus(errorMessage(error), "error"))
     setReceiptPreviewOpen(false)
   }
   function handleDelete() {
@@ -893,15 +914,6 @@ export function useShalwarKameezForm() {
   }
   function handleSearchRecord() {
     flashStatus("Searching by record no isn't connected yet.")
-  }
-  // Builds and prints the A5 order sheet directly (no confirmation preview,
-  // unlike Print Receipt) -- see orderSheetHtml below for what goes on it.
-  function handlePrint() {
-    try {
-      printOrderSheetHtml(orderSheetHtml)
-    } catch (error) {
-      flashStatus(errorMessage(error), "error")
-    }
   }
   function handleExit() {
     router.push("/tailor/categories")
@@ -1107,8 +1119,8 @@ export function useShalwarKameezForm() {
     STYLE_FLAG_IMAGES[STYLE_FLAG_DB_CODES.shalwarZip] ?? null
   )
 
-  const orderSheetHtml = buildOrderSheetHtml({
-    recordNo: state.recordNo,
+  const buildSheet = (recordNo = state.recordNo) => buildOrderSheetHtml({
+    recordNo,
     clientNo: state.clientNo,
     clientName: state.clientName,
     bookDate: formatDueDate(state.bookDate),
@@ -1137,6 +1149,16 @@ export function useShalwarKameezForm() {
     note: state.note,
   })
 
+  // Print button: asks to save first unless this exact order is already saved.
+  const printFlow = usePrintWithSave({
+    isAlreadySaved: () => savedSnapshotRef.current === snapshotEditableState(state),
+    isSaving: createOrderMutation.isPending,
+    getSaveError,
+    save: handleSave,
+    buildHtml: buildSheet,
+    flash: flashStatus,
+  })
+
   return {
     state,
     clientNoValidation,
@@ -1145,6 +1167,7 @@ export function useShalwarKameezForm() {
     updateOrderField,
     updatePartDesign,
     clearForm,
+    hasUnsavedChanges,
     handleSave,
     dismissStatus,
     handleClientDeleted,
@@ -1164,7 +1187,7 @@ export function useShalwarKameezForm() {
     pendingNav,
     confirmDiscardAndNavigate,
     cancelNavigation,
-    handlePrint,
+    printFlow,
     defaultAmounts,
     handlePrintReceipt,
     receiptPreviewOpen,

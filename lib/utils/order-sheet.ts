@@ -1,3 +1,4 @@
+import { orderSheetTitle } from "@/lib/utils/print-window"
 // A5-portrait order sheet for the Shalwar Kameez form's "Print" button --
 // started from a specific reference design (a traditional paper tailor-shop
 // order form: "Paradise Tailors and Fabrics"), since refined by client
@@ -70,7 +71,6 @@
 // every element below is sized to fit that without overflowing, not to
 // grow the page.
 
-import { printHtmlInPopup } from "@/lib/utils/print-window"
 
 export interface OrderSheetMeasurement {
   ur: string
@@ -164,7 +164,7 @@ function escapeHtml(value: string): string {
 }
 
 // Same fix already needed for the receipt's logo: a `blob:` popup document
-// (see printOrderSheetHtml) can't resolve a plain "/foo.jpg"-style path at
+// (see print-window.ts) can't resolve a plain "/foo.jpg"-style path at
 // all -- the image silently never loads, no error, just permanently blank.
 // Every image on this sheet needs this. (This sheet has no logo image of
 // its own -- the reference design it matches uses a plain text title, no
@@ -340,7 +340,7 @@ export function buildOrderSheetHtml(data: OrderSheetData): string {
 <html>
 <head>
 <meta charset="utf-8">
-<title>Order Sheet${data.recordNo ? " " + data.recordNo : ""}</title>
+<title>${orderSheetTitle(data.clientNo)}</title>
 <style>
   @page { size: 148mm 210mm; margin: 6mm; }
   * { box-sizing: border-box; }
@@ -750,11 +750,4 @@ export function buildOrderSheetHtml(data: OrderSheetData): string {
   </div>
 </body>
 </html>`
-}
-
-// Opens the sheet in its own popup so its @page rule governs that print job
-// in isolation. See lib/utils/print-window.ts -- printing waits for every
-// image to load and decode inside the popup before the dialog opens.
-export function printOrderSheetHtml(html: string): void {
-  printHtmlInPopup(html, "width=650,height=850")
 }

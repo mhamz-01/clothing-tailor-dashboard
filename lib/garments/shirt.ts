@@ -13,13 +13,13 @@ export const shirt: GarmentDefinition = {
   showOthersAmt: true,
   hasPartDesigns: true,
   measurements: [
-    { column: "lambai", secondColumn: "lambai_2", ur: "لمبائی" },
-    { column: "chaati", secondColumn: "chaati_2", ur: "چھاتی" },
-    { column: "bazu", secondColumn: "bazu_2", ur: "بازو" },
-    { column: "collar", secondColumn: "collar_2", ur: "کالر" },
-    { column: "teera", secondColumn: "teera_2", ur: "تیرہ" },
-    { column: "kamar", secondColumn: "kamar_2", ur: "کمر" },
-    { column: "daman", secondColumn: "daman_2", ur: "دامن" },
+    { column: "lambai", ur: "لمبائی" },
+    { column: "chaati", ur: "چھاتی" },
+    { column: "bazu", ur: "بازو" },
+    { column: "collar", ur: "کالر" },
+    { column: "teera", ur: "تیرہ" },
+    { column: "kamar", ur: "کمر" },
+    { column: "daman", ur: "دامن" },
   ],
   sections: [
     {

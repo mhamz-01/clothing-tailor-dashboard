@@ -22,7 +22,7 @@ that wrap them. Garment `<g>` ∈ `waistcoat | pant | coat | shirt`.
 | `p_details` | jsonb | keys = `<g>_details` column names (see below) |
 | `p_part_designs` | jsonb | **shirt only**: `[{part_type,size1,size2,design_no}]` |
 
-`p_details` keys: waistcoat `lambai chaati kamar kandha collar hip note gala shoulder` ·
+`p_details` keys: waistcoat `lambai chaati kamar kandha collar hip note gala shoulder fancy_button ghera` ·
 pant `kamar hip lambai pancha gidri goda note paloi pancha_style pocket back_pockets belt_width` ·
 coat `lambai chaati kamar hip aasteen teera half_back note gala damn style buttons chaak shoulder` ·
 shirt `lambai lambai_2 … daman daman_2 note bain_gala bain_design_no collar_type collar_design_no button_type style_flags`.
@@ -47,7 +47,7 @@ Returned JSON:
 ```json
 {
   "order_id": 41, "client_no": "A-7", "client_name": "Usman", "phone_no": "0300…",
-  "quantity": 1, "delivery_date": "2026-11-11", "created_at": "2026-10-27T09:15:00+00:00",
+  "quantity": 1, "delivery_date": "2026-11-11", "created_at": "2026-10-27T09:15:00+00:00", "book_date": "2026-10-27",
   "tailoring_amount": 3500, "cloth_amount": 0, "shilling_amt": 0, "others_amt": 0,
   "total_amt": 3500, "advance_amt": 500, "balance_amt": 3000,
   "details": { "kamar": 32.5, "paloi": "plain_pant", "belt_width": 1.75, "…": "…" },

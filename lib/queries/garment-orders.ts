@@ -3,8 +3,10 @@ import type {
   ButtonTypePriceRow,
   CatalogOptions,
   CatalogRow,
+  ClientOrderSummary,
   ClientRow,
   ClientSearchQuery,
+  ClientSuggestionField,
   CreateShalwarKameezOrderInput,
   DesignCatalogRow,
   LatestClientOrder,
@@ -136,6 +138,57 @@ export async function searchClients(query: ClientSearchQuery): Promise<ClientRow
   return (data ?? []).map(toClientRow)
 }
 
+const CLIENT_SUGGESTION_LIMIT = 20
+
+// As-you-type suggestions for the client strip; the text can match anywhere.
+export async function suggestClients(field: ClientSuggestionField, text: string): Promise<ClientRow[]> {
+  const supabase = createClient()
+  const column = field === "clientName" ? "client_name" : "phone_no"
+  // Typed % and _ are literal characters, not ilike wildcards.
+  const literal = text.replace(/[\\%_]/g, "\\$&")
+
+  const { data, error } = await supabase
+    .from("clients")
+    .select("client_id, client_no, client_name, phone_no, order_type")
+    .ilike(column, `%${literal}%`)
+    .order(column)
+    .limit(CLIENT_SUGGESTION_LIMIT)
+  if (error) throw new Error(error.message)
+  return (data ?? []).map(toClientRow)
+}
+
+const CLIENT_ORDERS_LIMIT = 10
+
+// A client's most recent orders of one garment, newest first. `garmentType` is
+// the garment_type_enum value ("kameez_shalwar", "waistcoat", "pant", ...).
+export async function fetchClientOrders(clientNo: string, garmentType: string): Promise<ClientOrderSummary[]> {
+  const supabase = createClient()
+  const { data, error } = await supabase
+    .from("garment_orders")
+    .select(
+      "order_id, book_date, delivery_date, quantity, tailoring_amount, cloth_amount, shilling_amt, others_amt, total_amt, advance_amt, balance_amt, clients!inner(client_no)"
+    )
+    .eq("clients.client_no", clientNo)
+    .eq("garment_type", garmentType)
+    .order("created_at", { ascending: false })
+    .order("order_id", { ascending: false })
+    .limit(CLIENT_ORDERS_LIMIT)
+  if (error) throw new Error(error.message)
+  return (data ?? []).map((row) => ({
+    orderId: row.order_id,
+    bookDate: row.book_date,
+    deliveryDate: row.delivery_date,
+    quantity: row.quantity,
+    tailoringAmount: Number(row.tailoring_amount),
+    clothAmount: Number(row.cloth_amount),
+    shillingAmt: Number(row.shilling_amt),
+    othersAmt: Number(row.others_amt),
+    totalAmt: Number(row.total_amt),
+    advanceAmt: Number(row.advance_amt),
+    balanceAmt: Number(row.balance_amt),
+  }))
+}
+
 // Advisory duplicate check for the Add Client modal -- OR's whichever fields
 // are filled in (unlike searchClients' AND, which is for exact lookups) so a
 // tailor gets warned if any one of Client No, Name, or Phone already matches
@@ -218,9 +271,9 @@ export async function fetchNextRecordNo(): Promise<number> {
   return (data?.total_records ?? 0) + 1
 }
 
-// next_client_number (see 20260715000000_add_client_no_next_number.sql) reads
-// off an index-only scan over a generated (letter, number desc) index, so
-// this stays O(log n) no matter how many clients exist under that letter.
+// Lowest unused number for the letter (A-1, A-2, A-30 taken -> 3). The database
+// walks its (letter, number) index and stops at the first gap - see
+// 20261224000000_next_client_number_first_gap.sql.
 export async function fetchNextClientNumber(letter: string): Promise<number> {
   const supabase = createClient()
   const { data, error } = await supabase.rpc("next_client_number", { p_letter: letter })
@@ -242,7 +295,7 @@ export async function fetchLatestOrderForClient(clientNo: string): Promise<Lates
 
   const row = data as {
     order_id: number
-    created_at: string
+    book_date: string
     client_name: string
     phone_no: string
     measurements: {
@@ -273,7 +326,7 @@ export async function fetchLatestOrderForClient(clientNo: string): Promise<Lates
 
   return {
     recordNo: row.order_id,
-    createdAt: row.created_at,
+    bookDate: row.book_date,
     clientName: row.client_name,
     phoneNo: row.phone_no,
     measurements: {
@@ -316,6 +369,7 @@ export async function createShalwarKameezOrder(input: CreateShalwarKameezOrderIn
     p_phone_no: input.phoneNo,
     p_order_type: input.orderType,
     p_quantity: input.quantity,
+    p_book_date: input.bookDate,
     p_delivery_date: input.deliveryDate,
     p_tailoring_amount: input.tailoringAmount,
     p_cloth_amount: input.clothAmount,

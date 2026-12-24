@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { useRef, useState } from "react"
 import { useClientLookup, type ClientIdentity } from "@/hooks/garment-order/use-client-lookup"
 import { useGarmentBasePrices } from "@/hooks/garment-order/use-garment-base-prices"
+import { usePrintWithSave } from "@/hooks/garment-order/use-print-with-save"
 import { useStatusMessage } from "@/hooks/garment-order/use-status-message"
 import { usePricingSettings } from "@/hooks/shalwar-kameez/use-pricing-settings"
 import { CLIENT_NO_PATTERN } from "@/lib/constants/tailor-form"
@@ -17,8 +18,8 @@ import {
 } from "@/lib/queries/garment-order-records"
 import { fetchButtonTypePrices, fetchNextRecordNo } from "@/lib/queries/garment-orders"
 import { queryKeys } from "@/lib/queries/keys"
-import { addDaysToDateInputValue, dateInputValueFromTimestamp, formatDueDate, todayDateInputValue } from "@/lib/utils/date"
-import { buildGarmentOrderSheetHtml, printGarmentOrderSheetHtml } from "@/lib/utils/garment-order-sheet"
+import { addDaysToDateInputValue, formatDueDate, todayDateInputValue } from "@/lib/utils/date"
+import { buildGarmentOrderSheetHtml } from "@/lib/utils/garment-order-sheet"
 import { buildReceiptHtml, printReceiptHtml } from "@/lib/utils/receipt"
 import type {
   CreateGarmentOrderInput,
@@ -100,6 +101,9 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
   const [state, setState] = useState<FormState>(() => createInitialState(def))
   // Snapshot of the form as last loaded/saved/cleared, to detect unsaved edits.
   const lastSnapshotRef = useRef(snapshotEditableState(state))
+  // Snapshot of the record as it stands in the database (just saved, or opened by
+  // Record No.); null for anything else, including a prefilled previous order.
+  const savedSnapshotRef = useRef<string | null>(null)
   const [receiptPreviewOpen, setReceiptPreviewOpen] = useState(false)
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
 
@@ -129,6 +133,7 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
   // ---- State helpers ---------------------------------------------------------
   // `baseline` marks the result as "not an unsaved edit" (loaded, saved, cleared).
   function update(updater: (prev: FormState) => FormState, options: { baseline?: boolean } = {}) {
+    if (options.baseline) savedSnapshotRef.current = null
     setState((prev) => {
       const next = updater(prev)
       if (options.baseline) lastSnapshotRef.current = snapshotEditableState(next)
@@ -158,6 +163,10 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
     status.flash("Client found.", "success")
   }
 
+  function hasUnsavedChanges(): boolean {
+    return snapshotEditableState(state) !== lastSnapshotRef.current
+  }
+
   const lookup = useClientLookup({
     garment: def.key,
     identity: { clientNo: state.clientNo, clientName: state.clientName, phoneNo: state.phoneNo },
@@ -180,7 +189,7 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
           ...prev,
           recordNo: String(order.orderId),
           loadedOrderId: order.orderId,
-          lastOrderDate: dateInputValueFromTimestamp(order.createdAt),
+          lastOrderDate: order.bookDate,
           values: valuesFromRecord(def, order.details, order.partDesigns),
         }),
         { baseline: true }
@@ -188,7 +197,7 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
     applyIdentity,
     startFresh,
     onActiveClientDeleted: () => clearForm("Client deleted — form cleared."),
-    hasUnsavedChanges: () => snapshotEditableState(state) !== lastSnapshotRef.current,
+    hasUnsavedChanges,
     flash: status.flash,
   })
 
@@ -240,25 +249,38 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
     onSuccess: (_orderId, input) => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.garmentLatestOrder(def.key, input.clientNo) })
       void queryClient.invalidateQueries({ queryKey: queryKeys.clientByNo(input.clientNo) })
+      queryClient.removeQueries({ queryKey: queryKeys.clientOrdersOfClient(input.clientNo) })
       void queryClient.invalidateQueries({ queryKey: queryKeys.nextRecordNo })
     },
   })
 
-  async function handleSave() {
+  function getSaveError(): string | null {
+    const clientNo = state.clientNo.trim()
+    if (!clientNo || !state.clientName.trim() || !state.phoneNo.trim()) return "Client No, Client Name, and Phone No are required."
+    if (!CLIENT_NO_PATTERN.test(clientNo)) return "Client No must be a letter-number, e.g. A-1."
+    if (!state.bookDate) return "Book Date is required."
+    if (!isPricingReady) return "Pricing settings are still loading — try again in a moment."
+    if (billing.advance > billing.total) return "Advance can't be more than the total."
+    return null
+  }
+
+  // Resolves to the new Record No., or null if nothing was saved.
+  async function handleSave(): Promise<number | null> {
+    const problem = getSaveError()
+    if (problem) {
+      status.flash(problem, "error")
+      return null
+    }
     const clientNo = state.clientNo.trim().toUpperCase()
     const clientName = state.clientName.trim()
     const phoneNo = state.phoneNo.trim()
-
-    if (!clientNo || !clientName || !phoneNo) return status.flash("Client No, Client Name, and Phone No are required.", "error")
-    if (!CLIENT_NO_PATTERN.test(clientNo)) return status.flash("Client No must be a letter-number, e.g. A-1.", "error")
-    if (!isPricingReady) return status.flash("Pricing settings are still loading — try again in a moment.", "error")
-    if (billing.advance > billing.total) return status.flash("Advance can't be more than the total.", "error")
 
     const input: CreateGarmentOrderInput = {
       clientNo,
       clientName,
       phoneNo,
       quantity: billing.quantity,
+      bookDate: state.bookDate,
       deliveryDate,
       tailoringAmount: billing.tailoringAmount,
       clothAmount: billing.clothAmount,
@@ -273,10 +295,13 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
     try {
       const orderId = await createMutation.mutateAsync(input)
       update((prev) => ({ ...prev, recordNo: String(orderId), loadedOrderId: orderId }), { baseline: true })
+      savedSnapshotRef.current = snapshotEditableState(state)
       lookup.registerClient(clientNo, clientName)
       status.flash("Saved.", "success")
+      return orderId
     } catch (error) {
       status.flash(errorMessage(error), "error")
+      return null
     }
   }
 
@@ -299,30 +324,29 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
         recordButtonPrice = prices.find((row) => row.code === code)?.price ?? 0
       }
 
-      update(
-        (prev) => ({
-          ...prev,
-          clientNo: record.clientNo,
-          clientName: record.clientName,
-          phoneNo: record.phoneNo,
-          bookDate: dateInputValueFromTimestamp(record.createdAt),
-          // A searched record isn't necessarily the client's latest one.
-          lastOrderDate: "",
-          recordNo: String(record.orderId),
-          loadedOrderId: record.orderId,
-          values: valuesFromRecord(def, record.details, record.partDesigns),
-          order: {
-            quantity: String(record.quantity),
-            deliveryDate: record.deliveryDate,
-            tailoringAmt: String(record.tailoringAmount),
-            clothAmount: String(record.clothAmount),
-            shillingAmt: String(record.shillingAmt),
-            othersAmt: String(Math.max(0, record.othersAmt - recordButtonPrice)),
-            advance: String(record.advanceAmt),
-          },
-        }),
-        { baseline: true }
-      )
+      const showRecord = (prev: FormState): FormState => ({
+        ...prev,
+        clientNo: record.clientNo,
+        clientName: record.clientName,
+        phoneNo: record.phoneNo,
+        bookDate: record.bookDate,
+        // A searched record isn't necessarily the client's latest one.
+        lastOrderDate: "",
+        recordNo: String(record.orderId),
+        loadedOrderId: record.orderId,
+        values: valuesFromRecord(def, record.details, record.partDesigns),
+        order: {
+          quantity: String(record.quantity),
+          deliveryDate: record.deliveryDate,
+          tailoringAmt: String(record.tailoringAmount),
+          clothAmount: String(record.clothAmount),
+          shillingAmt: String(record.shillingAmt),
+          othersAmt: String(Math.max(0, record.othersAmt - recordButtonPrice)),
+          advance: String(record.advanceAmt),
+        },
+      })
+      update(showRecord, { baseline: true })
+      savedSnapshotRef.current = snapshotEditableState(showRecord(state))
       lookup.registerClient(record.clientNo, record.clientName)
       status.flash(`Record ${record.orderId} loaded.`, "success")
     } catch (error) {
@@ -342,6 +366,7 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
     try {
       await deleteGarmentOrder(def.key, orderId)
       queryClient.removeQueries({ queryKey: queryKeys.garmentLatestOrder(def.key, state.clientNo.trim().toUpperCase()) })
+      queryClient.removeQueries({ queryKey: queryKeys.clientOrdersOfClient(state.clientNo.trim().toUpperCase()) })
       clearForm(`Record ${orderId} deleted.`, "success")
     } catch (error) {
       status.flash(errorMessage(error), "error")
@@ -349,25 +374,25 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
   }
 
   // ---- Printing --------------------------------------------------------------
-  function handlePrint() {
-    try {
-      printGarmentOrderSheetHtml(
-        buildGarmentOrderSheetHtml({
-          definition: def,
-          values: state.values,
-          billing,
-          recordNo,
-          clientNo: state.clientNo,
-          clientName: state.clientName,
-          phoneNo: state.phoneNo,
-          bookDate: formatDueDate(state.bookDate),
-          deliveryDate: formatDueDate(deliveryDate),
-        })
-      )
-    } catch (error) {
-      status.flash(errorMessage(error), "error")
-    }
-  }
+  const printFlow = usePrintWithSave({
+    isAlreadySaved: () => savedSnapshotRef.current === snapshotEditableState(state),
+    isSaving: createMutation.isPending,
+    getSaveError,
+    save: handleSave,
+    buildHtml: (savedRecordNo = recordNo) =>
+      buildGarmentOrderSheetHtml({
+        definition: def,
+        values: state.values,
+        billing,
+        recordNo: savedRecordNo,
+        clientNo: state.clientNo,
+        clientName: state.clientName,
+        phoneNo: state.phoneNo,
+        bookDate: formatDueDate(state.bookDate),
+        deliveryDate: formatDueDate(deliveryDate),
+      }),
+    flash: status.flash,
+  })
 
   // Built only while the preview is open (it embeds the page origin for the logo).
   const receiptHtml = receiptPreviewOpen
@@ -393,11 +418,7 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
     : ""
 
   function confirmPrintReceipt() {
-    try {
-      printReceiptHtml(receiptHtml)
-    } catch (error) {
-      status.flash(errorMessage(error), "error")
-    }
+    printReceiptHtml(receiptHtml).catch((error) => status.flash(errorMessage(error), "error"))
     setReceiptPreviewOpen(false)
   }
 
@@ -426,9 +447,10 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
     setOrderField,
 
     clearForm,
+    hasUnsavedChanges,
     handleSave,
     handleSearchRecord,
-    handlePrint,
+    printFlow,
     handleExit: () => router.push("/tailor/categories"),
 
     deleteConfirmOpen,

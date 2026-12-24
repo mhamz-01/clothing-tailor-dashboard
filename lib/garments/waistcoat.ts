@@ -32,6 +32,18 @@ export const waistcoat: GarmentDefinition = {
     },
     {
       kind: "radio",
+      column: "ghera",
+      title: "Ghera",
+      titleSheetUr: "گھیرا",
+      valueKind: "text",
+      defaultValue: "",
+      choices: [
+        { value: "gol", label: "Gol", ur: "گول" },
+        { value: "none", label: "None", ur: "کوئی نہیں" },
+      ],
+    },
+    {
+      kind: "radio",
       column: "shoulder",
       title: "Shoulder",
       titleSheetUr: "کندھا",
@@ -39,6 +51,7 @@ export const waistcoat: GarmentDefinition = {
       defaultValue: "",
       choices: [
         { value: "shoulder_down", label: "Shoulder Down", ur: "شولڈر ڈاؤن" },
+        { value: "seedha_shoulder", label: "Seedha Shoulder", ur: "سیدھا شولڈر" },
         { value: "none", label: "None", ur: "کوئی نہیں" },
       ],
     },

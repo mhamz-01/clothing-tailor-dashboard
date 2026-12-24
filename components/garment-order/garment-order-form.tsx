@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { GarmentBillingPanel } from "@/components/garment-order/garment-billing-panel"
 import { GarmentMeasurementsPanel } from "@/components/garment-order/garment-measurements-panel"
 import { GarmentOptionsPanel } from "@/components/garment-order/garment-options-panel"
@@ -8,6 +8,8 @@ import { ActionBar } from "@/components/tailor-shared/action-bar"
 import { ClientLookupSection } from "@/components/tailor-shared/client-lookup-section"
 import { ClientMatchPickerModal } from "@/components/tailor-shared/client-match-picker-modal"
 import { PartDesignTable } from "@/components/tailor-shared/part-design-table"
+import { DiscardConfirmDialog, type DiscardPrompt } from "@/components/tailor-shared/discard-confirm-dialog"
+import { PrintSaveDialog } from "@/components/tailor-shared/print-save-dialog"
 import { ReceiptPreviewDialog } from "@/components/tailor-shared/receipt-preview-dialog"
 import { StatusToast } from "@/components/tailor-shared/status-toast"
 import {
@@ -37,6 +39,7 @@ const FIVE_BUTTONS_FLAG = "5_btn"
 export function GarmentOrderForm({ definition }: { definition: GarmentDefinition }) {
   const form = useGarmentOrderForm(definition)
   const { state, lookup, status } = form
+  const [discardPrompt, setDiscardPrompt] = useState<DiscardPrompt | null>(null)
   const boardRef = useRef<HTMLDivElement>(null)
   const hasPairs = definition.measurements.some((m) => m.secondColumn)
 
@@ -148,15 +151,15 @@ export function GarmentOrderForm({ definition }: { definition: GarmentDefinition
           <ActionBar
             onPrintReceipt={form.openReceiptPreview}
             onSave={form.handleSave}
-            onClear={() => form.clearForm()}
+            onClear={() => setDiscardPrompt({ action: "clear", unsaved: form.hasUnsavedChanges() })}
             onPrev={lookup.handlePrev}
             onNext={lookup.handleNext}
             prevDisabled={!lookup.canGoPrev}
             nextDisabled={!lookup.canGoNext}
-            onPrint={form.handlePrint}
+            onPrint={form.printFlow.handlePrint}
             onDelete={form.handleDelete}
             deleteDisabled={!form.canDelete}
-            onExit={form.handleExit}
+            onExit={() => setDiscardPrompt({ action: "exit", unsaved: form.hasUnsavedChanges() })}
           />
         </div>
       </div>
@@ -164,6 +167,23 @@ export function GarmentOrderForm({ definition }: { definition: GarmentDefinition
       {/* Outside the scaled board on purpose: anything nested in it shrinks with
           the transform, and toasts/dialogs must stay legible at native size. */}
       <StatusToast statusMsg={status.statusMsg} statusKind={status.statusKind} onDismiss={status.dismiss} />
+
+      <DiscardConfirmDialog
+        prompt={discardPrompt}
+        onCancel={() => setDiscardPrompt(null)}
+        onConfirm={() => {
+          setDiscardPrompt(null)
+          if (discardPrompt?.action === "exit") form.handleExit()
+          else form.clearForm()
+        }}
+      />
+
+      <PrintSaveDialog
+        open={form.printFlow.open}
+        onCancel={form.printFlow.cancel}
+        onPrintOnly={form.printFlow.printOnly}
+        onSaveAndPrint={form.printFlow.saveAndPrint}
+      />
 
       <ReceiptPreviewDialog
         open={form.receiptPreviewOpen}

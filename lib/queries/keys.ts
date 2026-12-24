@@ -13,6 +13,10 @@ export const queryKeys = {
   pricingSettings: ["pricingSettings"] as const,
   nextRecordNo: ["nextRecordNo"] as const,
   clientByNo: (clientNo: string) => ["clientByNo", clientNo] as const,
+  clientSuggestions: (field: string, text: string) => ["clientSuggestions", field, text] as const,
+  // Prefix of clientOrders: every garment's list for one client.
+  clientOrdersOfClient: (clientNo: string) => ["clientOrders", clientNo] as const,
+  clientOrders: (clientNo: string, garmentType: string) => ["clientOrders", clientNo, garmentType] as const,
   clientLatestOrder: (clientNo: string) => ["clientLatestOrder", clientNo] as const,
   // Waistcoat / Pant / Coat / Shirt forms (hooks/garment-order/*). Client rows,
   // Record No. preview, pricing settings and button prices reuse the keys above.

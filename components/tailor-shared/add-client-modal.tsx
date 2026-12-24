@@ -406,20 +406,26 @@ export function AddClientModal({ open, onOpenChange, onAdd, onSelectExisting, on
           </div>
 
           <AlertDialogFooter className="sm:justify-between">
-            <Button
-              type="button"
-              variant={selectedForDelete ? "destructive" : "outline"}
-              onClick={handleDelete}
-              className="h-10"
-            >
-              {selectedForDelete ? `Delete ${selectedForDelete.clientNo}` : "Delete"}
+            <Button type="button" onClick={handleSave} disabled={isSaving} className="h-10">
+              {isSaving ? "Checking…" : "Save"}
             </Button>
             <div className="flex gap-2">
               <Button type="button" variant="outline" onClick={handleClear} className="h-10">
                 Clear
               </Button>
-              <Button type="button" onClick={handleSave} disabled={isSaving} className="h-10">
-                {isSaving ? "Checking…" : "Save"}
+              {/* Light red at rest, solid red once a client is ticked for deletion. */}
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleDelete}
+                className={cn(
+                  "h-10 border-[#A12B1D]",
+                  selectedForDelete
+                    ? "bg-[#A12B1D] text-white hover:bg-[#862317] hover:text-white"
+                    : "bg-[#FBECEA] text-[#A12B1D] hover:bg-[#F5D9D5] hover:text-[#A12B1D]"
+                )}
+              >
+                {selectedForDelete ? `Delete ${selectedForDelete.clientNo}` : "Delete"}
               </Button>
             </div>
           </AlertDialogFooter>

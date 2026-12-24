@@ -66,7 +66,7 @@ Why this shape
 
 | Enum | Values |
 |---|---|
-| `garment_shoulder_code` | `shoulder_down`, `none` (waistcoat, coat) |
+| `garment_shoulder_code` | `shoulder_down`, `seedha_shoulder` (waistcoat only), `none` (waistcoat, coat) |
 | `waistcoat_gala_code` | `v_gala`, `ban_gala`, `u_gala` |
 | `pant_paloi_code` | `plain_pant`, `single_paloi`, `double_paloi` |
 | `pant_pancha_style_code` | `plain`, `turn`, `bell_bottom` |
@@ -122,7 +122,7 @@ measurement columns are nullable.
 | Column | Type | Notes |
 |---|---|---|
 | `lambai`, `chaati`, `bazu`, `teera`, `collar`, `kamar`, `daman` | numeric(5,2) | first value box |
-| `lambai_2` … `daman_2` | numeric(5,2) | second value box (meaning chosen by the tailor) |
+| `lambai_2` … `daman_2` | numeric(5,2) | former second value box; the form no longer fills it, older orders keep theirs |
 | `note` | text | |
 | `bain_gala` | `bain_gala_type_code` | existing enum |
 | `bain_design_no` | smallint | `CHECK (> 0)` |

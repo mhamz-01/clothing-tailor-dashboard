@@ -1,17 +1,23 @@
-// Shared popup-print helper for the order sheet and the receipt.
+import { CLIENT_NO_PATTERN } from "@/lib/constants/tailor-form"
+
+// Shared print-window helper for the order sheets and the receipt.
 //
-// The old pattern attached `load`/`afterprint` listeners from the opener
-// right after window.open(). That's racy: the popup starts as about:blank
-// and navigates to the blob URL, and listeners added to the original window
-// object can be lost across that navigation -- and even when `load` fires,
-// on a slow connection (deployed server) images can still be undecoded/
-// failed, so the print dialog captured a sheet with blank images.
+// Each print gets its own small window (public/print.html) opened with
+// `noopener`. That matters: a window that keeps a link to the form shares its
+// browser process, and window.print() freezes the whole process, so the form
+// would be stuck until the print dialog closed. Unlinked, the tailor can
+// minimize a print window, enter the next client and print again.
 //
-// Instead the print logic is injected into the document itself, so it runs
-// inside the popup after the real navigation: it waits for every <img> to
-// load AND decode (retrying a failed one a couple of times with a cache-
-// busting query), waits for fonts, and only then calls print(). A hard
+// noopener also means window.open() returns nothing to talk to, so the document
+// is handed over on a BroadcastChannel with a one-off name.
+//
+// The print logic is injected into the document itself: it waits for every
+// <img> to load AND decode (retrying a failed one a couple of times with a
+// cache-busting query), waits for fonts, and only then calls print(). A hard
 // timeout still prints so a permanently broken image can't hang the flow.
+
+// On screen only the print dialog matters; the sheet itself stays hidden behind it.
+const SCREEN_STYLE = `<style>@media screen { html { background: #fff !important; } body { visibility: hidden !important; } }</style>`
 
 const PRINT_SCRIPT = `<script>
 (function () {
@@ -60,25 +66,74 @@ const PRINT_SCRIPT = `<script>
 })();
 </script>`
 
-export function printHtmlInPopup(html: string, features: string): void {
-  const withScript = html.includes("</body>")
-    ? html.replace("</body>", `${PRINT_SCRIPT}</body>`)
-    : html + PRINT_SCRIPT
-  const blob = new Blob([withScript], { type: "text/html" })
-  const url = URL.createObjectURL(blob)
+const POPUP_BLOCKED = "Couldn't open the print window — check if your browser is blocking pop-ups for this site."
+const WINDOW_CLOSED = "The print window was closed."
+const OPEN_TIMEOUT_MS = 8000
+const HANDOVER_TIMEOUT_MS = 3000
+// Roomy enough for the browser's print preview to fit inside.
+const WINDOW_FEATURES = "noopener,width=1000,height=760"
 
-  const printWindow = window.open(url, "_blank", features)
-  if (!printWindow) {
-    URL.revokeObjectURL(url)
-    throw new Error("Couldn't open the print window — check if your browser is blocking pop-ups for this site.")
+export interface PrintWindow {
+  // Resolves once the window is up; rejects if the browser blocked it.
+  ready: Promise<void>
+  // Hands over the document, which then prints and closes itself.
+  print: (html: string) => Promise<void>
+  close: () => void
+}
+
+function withTimeout(promise: Promise<void>, ms: number, message: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), ms)
+    void promise.then(() => {
+      clearTimeout(timer)
+      resolve()
+    })
+  })
+}
+
+// Call directly in the click handler - browsers block windows opened after
+// waiting on the network. The document can follow later (e.g. after a save).
+export function openPrintWindow(): PrintWindow {
+  const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`
+  const channel = new BroadcastChannel(`print:${id}`)
+  const messageOf = (type: string) =>
+    new Promise<void>((resolve) => {
+      channel.addEventListener("message", (event) => {
+        if (event.data.type === type) resolve()
+      })
+    })
+  const opened = messageOf("ready")
+  const received = messageOf("received")
+
+  window.open(`/print.html#${id}`, "_blank", WINDOW_FEATURES)
+  const ready = withTimeout(opened, OPEN_TIMEOUT_MS, POPUP_BLOCKED)
+
+  return {
+    ready,
+    async print(html) {
+      try {
+        await ready
+        const document = html.replace("</head>", () => `${SCREEN_STYLE}</head>`).replace("</body>", () => `${PRINT_SCRIPT}</body>`)
+        channel.postMessage({ type: "print", html: document })
+        await withTimeout(received, HANDOVER_TIMEOUT_MS, WINDOW_CLOSED)
+      } finally {
+        channel.close()
+      }
+    },
+    close() {
+      channel.postMessage({ type: "close" })
+      channel.close()
+    },
   }
+}
 
-  // The popup owns printing and closing itself; the opener only has to
-  // release the object URL once the popup can no longer need it.
-  const release = window.setInterval(() => {
-    if (printWindow.closed) {
-      window.clearInterval(release)
-      URL.revokeObjectURL(url)
-    }
-  }, 2000)
+export function printHtml(html: string): Promise<void> {
+  return openPrintWindow().print(html)
+}
+
+// Page title of a printed order sheet. Browsers use it as the suggested file
+// name for "Save as PDF", e.g. "A-7 Order Sheet.pdf".
+export function orderSheetTitle(clientNo: string): string {
+  const id = clientNo.trim().toUpperCase()
+  return CLIENT_NO_PATTERN.test(id) ? `${id} Order Sheet` : "Order Sheet"
 }

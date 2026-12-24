@@ -9,6 +9,7 @@
 // receipt.ts / order-sheet.ts: @page can't be scoped to a CSS class, so each
 // print flow gets its own popup document (see print-window.ts).
 
+import { orderSheetTitle } from "@/lib/utils/print-window"
 import {
   BAIN_GALA_IMAGES,
   COLLAR_IMAGES,
@@ -20,7 +21,6 @@ import { buildOrderSheetHtml, type OrderSheetDesignItem } from "@/lib/utils/orde
 import type { PartDesignKey } from "@/types/shalwar-kameez"
 import { escapeHtml } from "@/lib/utils/html"
 import { formatSizeLabel } from "@/lib/utils/format-size"
-import { printHtmlInPopup } from "@/lib/utils/print-window"
 import type { GarmentBilling, GarmentDefinition, GarmentFormValues, OptionChoice } from "@/types/garment-form"
 
 export interface GarmentOrderSheetData {
@@ -208,7 +208,7 @@ export function buildGarmentOrderSheetHtml(data: GarmentOrderSheetData): string 
 <html>
 <head>
 <meta charset="utf-8">
-<title>${escapeHtml(definition.titleEn)} ${data.recordNo ? escapeHtml(data.recordNo) : "order"}</title>
+<title>${orderSheetTitle(data.clientNo)}</title>
 <style>
   @page { size: 148mm 210mm; margin: 6mm; }
   * { box-sizing: border-box; }
@@ -311,8 +311,4 @@ export function buildGarmentOrderSheetHtml(data: GarmentOrderSheetData): string 
   </div>
 </body>
 </html>`
-}
-
-export function printGarmentOrderSheetHtml(html: string): void {
-  printHtmlInPopup(html, "width=650,height=850")
 }

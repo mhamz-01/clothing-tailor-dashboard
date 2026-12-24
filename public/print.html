@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- Print window opened by lib/utils/print-window.ts. It has no link back to the
+     form (noopener), so the form stays usable while the print dialog is open;
+     the document to print arrives over a BroadcastChannel named by the hash. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Print</title>
+    <style>
+      body { margin: 0; height: 100vh; display: grid; place-items: center; font: 600 16px system-ui, sans-serif; color: #444c60; }
+    </style>
+  </head>
+  <body>
+    Preparing print…
+    <script>
+      var channel = new BroadcastChannel("print:" + location.hash.slice(1))
+      channel.onmessage = function (event) {
+        if (event.data.type === "close") return window.close()
+        if (event.data.type !== "print") return
+        channel.postMessage({ type: "received" })
+        channel.close()
+        document.open()
+        document.write(event.data.html)
+        document.close()
+      }
+      channel.postMessage({ type: "ready" })
+    </script>
+  </body>
+</html>

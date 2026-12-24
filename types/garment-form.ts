@@ -118,6 +118,7 @@ export interface CreateGarmentOrderInput {
   clientName: string
   phoneNo: string
   quantity: number
+  bookDate: string
   deliveryDate: string
   tailoringAmount: number
   clothAmount: number
@@ -137,7 +138,7 @@ export interface GarmentOrderRecord {
   phoneNo: string
   quantity: number
   deliveryDate: string
-  createdAt: string
+  bookDate: string
   tailoringAmount: number
   clothAmount: number
   shillingAmt: number

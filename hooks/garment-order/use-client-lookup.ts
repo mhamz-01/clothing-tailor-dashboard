@@ -196,6 +196,7 @@ export function useClientLookup(host: ClientLookupHost) {
   function handleClientDeleted(clientNo: string) {
     const normalized = clientNo.trim().toUpperCase()
     queryClient.removeQueries({ queryKey: queryKeys.clientByNo(normalized) })
+    queryClient.removeQueries({ queryKey: queryKeys.clientOrdersOfClient(normalized) })
     queryClient.removeQueries({ queryKey: queryKeys.garmentLatestOrder(host.garment, normalized) })
     if (host.identity.clientNo.trim().toUpperCase() === normalized) host.onActiveClientDeleted()
   }

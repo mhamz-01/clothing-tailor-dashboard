@@ -1,12 +1,14 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { ActionBar } from "@/components/tailor-shared/action-bar"
 import { ClientLookupSection } from "@/components/tailor-shared/client-lookup-section"
 import { ClientMatchPickerModal } from "@/components/tailor-shared/client-match-picker-modal"
 import { MeasurementsPanel } from "@/components/shalwar-kameez/measurements-panel"
 import { OrderSummaryPanel } from "@/components/shalwar-kameez/order-summary-panel"
 import { PartDesignTable } from "@/components/tailor-shared/part-design-table"
+import { DiscardConfirmDialog, type DiscardPrompt } from "@/components/tailor-shared/discard-confirm-dialog"
+import { PrintSaveDialog } from "@/components/tailor-shared/print-save-dialog"
 import { ReceiptPreviewDialog } from "@/components/tailor-shared/receipt-preview-dialog"
 import { StatusToast } from "@/components/tailor-shared/status-toast"
 import { StyleOptionsPanel } from "@/components/shalwar-kameez/style-options-panel"
@@ -35,6 +37,7 @@ const BOARD_HEIGHT = 770
 export function ShalwarKameezForm() {
   const form = useShalwarKameezForm()
   const { state } = form
+  const [discardPrompt, setDiscardPrompt] = useState<DiscardPrompt | null>(null)
   const boardRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -134,13 +137,13 @@ export function ShalwarKameezForm() {
           <ActionBar
             onPrintReceipt={form.handlePrintReceipt}
             onSave={form.handleSave}
-            onClear={() => form.clearForm()}
+            onClear={() => setDiscardPrompt({ action: "clear", unsaved: form.hasUnsavedChanges() })}
             onPrev={form.handlePrev}
             onNext={form.handleNext}
             prevDisabled={!form.canGoPrev}
             nextDisabled={!form.canGoNext}
-            onPrint={form.handlePrint}
-            onExit={form.handleExit}
+            onPrint={form.printFlow.handlePrint}
+            onExit={() => setDiscardPrompt({ action: "exit", unsaved: form.hasUnsavedChanges() })}
           />
         </div>
       </div>
@@ -152,6 +155,23 @@ export function ShalwarKameezForm() {
           so it stays legible regardless of how small the board itself gets
           scaled down to. */}
       <StatusToast statusMsg={state.statusMsg} statusKind={state.statusKind} onDismiss={form.dismissStatus} />
+
+      <DiscardConfirmDialog
+        prompt={discardPrompt}
+        onCancel={() => setDiscardPrompt(null)}
+        onConfirm={() => {
+          setDiscardPrompt(null)
+          if (discardPrompt?.action === "exit") form.handleExit()
+          else form.clearForm()
+        }}
+      />
+
+      <PrintSaveDialog
+        open={form.printFlow.open}
+        onCancel={form.printFlow.cancel}
+        onPrintOnly={form.printFlow.printOnly}
+        onSaveAndPrint={form.printFlow.saveAndPrint}
+      />
 
       <ReceiptPreviewDialog
         open={form.receiptPreviewOpen}

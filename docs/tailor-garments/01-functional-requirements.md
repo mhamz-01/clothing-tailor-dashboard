@@ -57,7 +57,8 @@ starts empty and the tailor fills it; an unanswered row is saved as empty (null)
 | Group | Choices |
 |---|---|
 | Gala | V Gala `v_gala`, Ban Gala `ban_gala`, U Gala `u_gala` |
-| Shoulder | Shoulder Down `shoulder_down`, None `none` |
+| Ghera | Gol `gol`, None `none` |
+| Shoulder | Shoulder Down `shoulder_down`, Seedha Shoulder `seedha_shoulder`, None `none` |
 
 **Pant**
 
@@ -145,9 +146,8 @@ as well. Saving writes all groups together.
    Shalwar Kameez model (and per-button pricing) is one button type per order.
    It uses the existing nine button types and prices, not the placeholder labels
    in the design (F.D.S, D.D.S …).
-2. **Shirt's second measurement box** has no fixed meaning in the design; it is
-   stored as `<name>_2` and left to the tailor (like Shalwar Kameez's two extra
-   number boxes).
+2. **Shirt has one box per measurement** (client request; the design drew two).
+   Older orders keep their second value in `<name>_2`, which the form no longer shows.
 3. **Total is read-only** on all sheets (the Shirt mock-up showed it editable).
 4. **“Search” action button (Shirt mock-up)** is covered by the Record No.
    search in the client strip, which every sheet has.
