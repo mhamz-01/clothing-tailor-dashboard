@@ -9,6 +9,8 @@ import { usePrintWithSave } from "@/hooks/garment-order/use-print-with-save"
 import { useStatusMessage } from "@/hooks/garment-order/use-status-message"
 import { usePricingSettings } from "@/hooks/shalwar-kameez/use-pricing-settings"
 import { CLIENT_NO_PATTERN } from "@/lib/constants/tailor-form"
+import { changedMeasurementNames } from "@/lib/garments/measurement-history"
+import { datesForSave } from "@/lib/garments/new-order-dates"
 import { computeBilling } from "@/lib/garments/billing"
 import { createInitialValues, serializeDetails, serializePartDesigns, valuesFromRecord } from "@/lib/garments/form-values"
 import {
@@ -18,6 +20,7 @@ import {
 } from "@/lib/queries/garment-order-records"
 import { fetchButtonTypePrices, fetchNextRecordNo } from "@/lib/queries/garment-orders"
 import { queryKeys } from "@/lib/queries/keys"
+import { errorMessage } from "@/lib/utils/error-message"
 import { addDaysToDateInputValue, formatDueDate, todayDateInputValue } from "@/lib/utils/date"
 import { buildGarmentOrderSheetHtml } from "@/lib/utils/garment-order-sheet"
 import { buildReceiptHtml, printReceiptHtml } from "@/lib/utils/receipt"
@@ -26,8 +29,10 @@ import type {
   GarmentDefinition,
   GarmentFormValues,
   GarmentOrderFields,
+  GarmentOrderRecord,
 } from "@/types/garment-form"
 import type { ClientRow } from "@/types/garment-order"
+import type { HistoryOrder, MeasurementHistory, NewOrderDetails, OpenedOrder, PreviousMeasurements } from "@/types/order-history"
 import type { StatusKind } from "@/types/shalwar-kameez"
 
 interface FormState {
@@ -43,6 +48,10 @@ interface FormState {
   recordNo: string
   // The saved record currently on screen (what Delete removes), or null.
   loadedOrderId: number | null
+  // Old order opened from Last Order or by Record No.; Save files it as a new one.
+  openedOrder: OpenedOrder | null
+  // Order picked from the measurement history icon, shown beside the live measurements.
+  previousOrder: GarmentOrderRecord | null
   values: GarmentFormValues
   order: GarmentOrderFields
 }
@@ -65,6 +74,8 @@ function createInitialState(def: GarmentDefinition): FormState {
     pBal: "0",
     recordNo: "",
     loadedOrderId: null,
+    openedOrder: null,
+    previousOrder: null,
     values: createInitialValues(def),
     order: createInitialOrder(),
   }
@@ -84,8 +95,20 @@ function snapshotEditableState(s: FormState): string {
   })
 }
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "Something went wrong."
+function comparePrevious(def: GarmentDefinition, order: GarmentOrderRecord, current: GarmentFormValues): PreviousMeasurements {
+  const old = valuesFromRecord(def, order.details, order.partDesigns)
+  const box = (column: string) => ({ previous: old.measurements[column] ?? "", current: current.measurements[column] ?? "" })
+  return {
+    recordNo: order.orderId,
+    bookDate: order.bookDate,
+    rows: def.measurements.map((m) => ({
+      key: m.column,
+      ur: m.ur,
+      boxes: m.secondColumn ? [box(m.column), box(m.secondColumn)] : [box(m.column)],
+    })),
+    note: old.note,
+    currentNote: current.note,
+  }
 }
 
 function formatRupees(value: number): string {
@@ -105,6 +128,7 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
   // Record No.); null for anything else, including a prefilled previous order.
   const savedSnapshotRef = useRef<string | null>(null)
   const [receiptPreviewOpen, setReceiptPreviewOpen] = useState(false)
+  const [saveAsNewOpen, setSaveAsNewOpen] = useState(false)
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
 
   const pricingSettingsQuery = usePricingSettings()
@@ -127,8 +151,38 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
   const defaults = pricing ?? NO_DEFAULTS
   const baseTailoringAmount = basePricesQuery.data?.[def.key] ?? 0
   const billing = computeBilling(def, state.order, { baseTailoringAmount, defaults, buttonPrice })
+  const saveDates = datesForSave(state.openedOrder, { bookDate: state.bookDate, deliveryDate }, pricing?.deliveryTurnaroundDays ?? null)
+  // An opened old order's advance was paid for that order, so the new one starts without it.
+  const clearedAdvance = state.openedOrder && !state.openedOrder.advanceEdited ? billing.advance : 0
+  const saveBilling = { ...billing, advance: billing.advance - clearedAdvance, balance: billing.balance + clearedAdvance }
+  const newOrder: NewOrderDetails | null = state.openedOrder && {
+    ...saveDates,
+    recordNo: nextRecordNoQuery.isFetching ? null : (nextRecordNoQuery.data ?? null),
+    openedRecordNo: state.openedOrder.recordNo,
+    total: billing.total,
+    advance: saveBilling.advance,
+    clearedAdvance,
+    balance: saveBilling.balance,
+  }
   const isPricingReady =
     pricingSettingsQuery.isSuccess && basePricesQuery.isSuccess && (!def.buttonType || buttonPricesQuery.isSuccess)
+
+  // Old measurements belong to one client: hidden as soon as the Client No. differs.
+  const sheetClientNo = state.clientNo.trim().toUpperCase()
+  const previousMeasurements =
+    state.previousOrder?.clientNo === sheetClientNo ? comparePrevious(def, state.previousOrder, state.values) : null
+  const measurementHistory: MeasurementHistory = {
+    clientNo: sheetClientNo,
+    garmentType: def.key,
+    openRecordNo: previousMeasurements?.recordNo ?? null,
+    onPick: (entry) => {
+      if (entry.kind !== "kameez_shalwar") update((prev) => ({ ...prev, previousOrder: entry.order }))
+    },
+    changedNames: (entry, older) =>
+      entry.kind === "kameez_shalwar" || older.kind === "kameez_shalwar"
+        ? []
+        : changedMeasurementNames(comparePrevious(def, entry.order, valuesFromRecord(def, older.order.details, older.order.partDesigns))),
+  }
 
   // ---- State helpers ---------------------------------------------------------
   // `baseline` marks the result as "not an unsaved edit" (loaded, saved, cleared).
@@ -155,9 +209,23 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
     void nextRecordNoQuery.refetch()
   }
 
-  function applyIdentity(client: ClientRow) {
+  // Blank sheet for `client`: only Book Date survives from whoever was on screen.
+  function blankSheetFor(client: ClientIdentity, bookDate: string): FormState {
+    return {
+      ...createInitialState(def),
+      bookDate,
+      clientNo: client.clientNo,
+      clientName: client.clientName,
+      phoneNo: client.phoneNo,
+    }
+  }
+
+  function applyIdentity(client: ClientRow, keepValues: boolean) {
     update(
-      (prev) => ({ ...prev, clientNo: client.clientNo, clientName: client.clientName, phoneNo: client.phoneNo }),
+      (prev) =>
+        keepValues
+          ? { ...prev, clientNo: client.clientNo, clientName: client.clientName, phoneNo: client.phoneNo }
+          : blankSheetFor(client, prev.bookDate),
       { baseline: true }
     )
     status.flash("Client found.", "success")
@@ -170,19 +238,7 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
   const lookup = useClientLookup({
     garment: def.key,
     identity: { clientNo: state.clientNo, clientName: state.clientName, phoneNo: state.phoneNo },
-    applyClient: (client) =>
-      update(
-        (prev) => ({
-          ...prev,
-          clientNo: client.clientNo,
-          clientName: client.clientName,
-          phoneNo: client.phoneNo,
-          // Refilled by applyLatestOrder if this client has an order on file.
-          lastOrderDate: "",
-          order: { ...prev.order, deliveryDate: "" },
-        }),
-        { baseline: true }
-      ),
+    applyClient: (client) => update((prev) => blankSheetFor(client, prev.bookDate), { baseline: true }),
     applyLatestOrder: (order) =>
       update(
         (prev) => ({
@@ -240,7 +296,11 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
   }
 
   function setOrderField(key: keyof GarmentOrderFields, value: string) {
-    update((prev) => ({ ...prev, order: { ...prev.order, [key]: value } }))
+    update((prev) => ({
+      ...prev,
+      order: { ...prev.order, [key]: value },
+      ...(key === "advance" && prev.openedOrder && { openedOrder: { ...prev.openedOrder, advanceEdited: true } }),
+    }))
   }
 
   // ---- Save / search / delete ------------------------------------------------
@@ -260,11 +320,26 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
     if (!CLIENT_NO_PATTERN.test(clientNo)) return "Client No must be a letter-number, e.g. A-1."
     if (!state.bookDate) return "Book Date is required."
     if (!isPricingReady) return "Pricing settings are still loading — try again in a moment."
-    if (billing.advance > billing.total) return "Advance can't be more than the total."
+    if (saveBilling.advance > saveBilling.total) return "Advance can't be more than the total."
     return null
   }
 
   // Resolves to the new Record No., or null if nothing was saved.
+  // Save button. An opened old order asks first, since saving files a new one.
+  function requestSave() {
+    if (createMutation.isPending) return
+    if (!state.openedOrder) return void handleSave()
+    const problem = getSaveError()
+    if (problem) return status.flash(problem, "error")
+    void nextRecordNoQuery.refetch()
+    setSaveAsNewOpen(true)
+  }
+
+  function confirmSaveAsNew() {
+    setSaveAsNewOpen(false)
+    void handleSave()
+  }
+
   async function handleSave(): Promise<number | null> {
     const problem = getSaveError()
     if (problem) {
@@ -280,75 +355,96 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
       clientName,
       phoneNo,
       quantity: billing.quantity,
-      bookDate: state.bookDate,
-      deliveryDate,
+      bookDate: saveDates.bookDate,
+      deliveryDate: saveDates.deliveryDate,
       tailoringAmount: billing.tailoringAmount,
       clothAmount: billing.clothAmount,
       shillingAmt: billing.shillingAmt,
       othersAmt: billing.othersAmt,
-      advanceAmt: billing.advance,
+      advanceAmt: saveBilling.advance,
       details: serializeDetails(def, state.values),
       partDesigns: def.hasPartDesigns ? serializePartDesigns(state.values) : [],
     }
 
-    status.flash("Saving…")
+    status.flash("Saving order…", "loading")
     try {
       const orderId = await createMutation.mutateAsync(input)
-      update((prev) => ({ ...prev, recordNo: String(orderId), loadedOrderId: orderId }), { baseline: true })
-      savedSnapshotRef.current = snapshotEditableState(state)
+      const asSaved = (prev: FormState): FormState => ({
+        ...prev,
+        recordNo: String(orderId),
+        loadedOrderId: orderId,
+        openedOrder: null,
+        ...(prev.openedOrder && { bookDate: saveDates.bookDate, order: { ...prev.order, deliveryDate: saveDates.deliveryDate, ...(clearedAdvance > 0 && { advance: "" }) } }),
+      })
+      update(asSaved, { baseline: true })
+      savedSnapshotRef.current = snapshotEditableState(asSaved(state))
       lookup.registerClient(clientNo, clientName)
-      status.flash("Saved.", "success")
+      status.flash(`Order saved — Record ${orderId}`, "success")
       return orderId
     } catch (error) {
-      status.flash(errorMessage(error), "error")
+      status.flash(`Not saved. ${errorMessage(error)}`, "error")
       return null
     }
   }
 
-  // Loads the saved order whose Record No. is typed in the strip, billing
-  // included. The stored Others Amt already contains the button type's price,
-  // which is added back by computeBilling, so it is subtracted here first.
+  // Puts a saved order on the sheet, billing included. The stored Others Amt
+  // already contains the button type's price, which is added back by
+  // computeBilling, so it is subtracted here first.
+  async function showRecord(record: GarmentOrderRecord, lastOrderDate: string) {
+    let recordButtonPrice = 0
+    if (def.buttonType) {
+      const prices = await queryClient.ensureQueryData({ queryKey: queryKeys.buttonPrices, queryFn: fetchButtonTypePrices })
+      const code = String(record.details[def.buttonType.column] ?? "")
+      recordButtonPrice = prices.find((row) => row.code === code)?.price ?? 0
+    }
+
+    const withRecord = (prev: FormState): FormState => ({
+      ...prev,
+      clientNo: record.clientNo,
+      clientName: record.clientName,
+      phoneNo: record.phoneNo,
+      bookDate: record.bookDate,
+      lastOrderDate,
+      recordNo: String(record.orderId),
+      loadedOrderId: record.orderId,
+      openedOrder: { recordNo: record.orderId, bookDate: record.bookDate, deliveryDate: record.deliveryDate, advanceEdited: false },
+      values: valuesFromRecord(def, record.details, record.partDesigns),
+      order: {
+        quantity: String(record.quantity),
+        deliveryDate: record.deliveryDate,
+        tailoringAmt: String(record.tailoringAmount),
+        clothAmount: String(record.clothAmount),
+        shillingAmt: String(record.shillingAmt),
+        othersAmt: String(Math.max(0, record.othersAmt - recordButtonPrice)),
+        advance: String(record.advanceAmt),
+      },
+    })
+    update(withRecord, { baseline: true })
+    savedSnapshotRef.current = snapshotEditableState(withRecord(state))
+    lookup.registerClient(record.clientNo, record.clientName)
+    status.flash(`Record ${record.orderId} loaded.`, "success")
+  }
+
+  // Opens the saved order whose Record No. is typed in the strip.
   async function handleSearchRecord() {
     const orderId = Number.parseInt(state.recordNo, 10)
     if (!Number.isInteger(orderId) || orderId < 1) return status.flash("Enter a Record No. to search.", "error")
 
-    status.flash("Searching…")
+    status.flash("Searching…", "loading")
     try {
       const record = await fetchGarmentOrder(def.key, orderId)
       if (!record) return status.flash(`No ${def.titleEn} record ${orderId} found.`, "error")
+      // A searched record isn't necessarily the client's latest one.
+      await showRecord(record, "")
+    } catch (error) {
+      status.flash(errorMessage(error), "error")
+    }
+  }
 
-      let recordButtonPrice = 0
-      if (def.buttonType) {
-        const prices = await queryClient.ensureQueryData({ queryKey: queryKeys.buttonPrices, queryFn: fetchButtonTypePrices })
-        const code = String(record.details[def.buttonType.column] ?? "")
-        recordButtonPrice = prices.find((row) => row.code === code)?.price ?? 0
-      }
-
-      const showRecord = (prev: FormState): FormState => ({
-        ...prev,
-        clientNo: record.clientNo,
-        clientName: record.clientName,
-        phoneNo: record.phoneNo,
-        bookDate: record.bookDate,
-        // A searched record isn't necessarily the client's latest one.
-        lastOrderDate: "",
-        recordNo: String(record.orderId),
-        loadedOrderId: record.orderId,
-        values: valuesFromRecord(def, record.details, record.partDesigns),
-        order: {
-          quantity: String(record.quantity),
-          deliveryDate: record.deliveryDate,
-          tailoringAmt: String(record.tailoringAmount),
-          clothAmount: String(record.clothAmount),
-          shillingAmt: String(record.shillingAmt),
-          othersAmt: String(Math.max(0, record.othersAmt - recordButtonPrice)),
-          advance: String(record.advanceAmt),
-        },
-      })
-      update(showRecord, { baseline: true })
-      savedSnapshotRef.current = snapshotEditableState(showRecord(state))
-      lookup.registerClient(record.clientNo, record.clientName)
-      status.flash(`Record ${record.orderId} loaded.`, "success")
+  async function handleOpenOrder(entry: HistoryOrder, latestBookDate: string) {
+    if (entry.kind === "kameez_shalwar") return
+    try {
+      await showRecord(entry.order, latestBookDate)
     } catch (error) {
       status.flash(errorMessage(error), "error")
     }
@@ -379,17 +475,21 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
     isSaving: createMutation.isPending,
     getSaveError,
     save: handleSave,
-    buildHtml: (savedRecordNo = recordNo) =>
+    onAsk: () => {
+      if (state.openedOrder) void nextRecordNoQuery.refetch()
+    },
+    // After a save, print the dates and advance it was saved with, not the ones on screen before.
+    buildHtml: (savedRecordNo) =>
       buildGarmentOrderSheetHtml({
         definition: def,
         values: state.values,
-        billing,
-        recordNo: savedRecordNo,
+        billing: savedRecordNo ? saveBilling : billing,
+        recordNo: savedRecordNo ?? recordNo,
         clientNo: state.clientNo,
         clientName: state.clientName,
         phoneNo: state.phoneNo,
-        bookDate: formatDueDate(state.bookDate),
-        deliveryDate: formatDueDate(deliveryDate),
+        bookDate: formatDueDate(savedRecordNo ? saveDates.bookDate : state.bookDate),
+        deliveryDate: formatDueDate(savedRecordNo ? saveDates.deliveryDate : deliveryDate),
       }),
     flash: status.flash,
   })
@@ -418,7 +518,7 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
     : ""
 
   function confirmPrintReceipt() {
-    printReceiptHtml(receiptHtml).catch((error) => status.flash(errorMessage(error), "error"))
+    printReceiptHtml(receiptHtml).catch((error) => status.flash(`Not printed. ${errorMessage(error)}`, "error"))
     setReceiptPreviewOpen(false)
   }
 
@@ -448,9 +548,17 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
 
     clearForm,
     hasUnsavedChanges,
-    handleSave,
+    requestSave,
+    newOrder,
+    saveAsNewOpen,
+    cancelSaveAsNew: () => setSaveAsNewOpen(false),
+    confirmSaveAsNew,
     handleSearchRecord,
     printFlow,
+    orderHistory: { onOpen: handleOpenOrder, hasUnsavedChanges },
+    measurementHistory,
+    previousMeasurements,
+    closePreviousMeasurements: () => update((prev) => ({ ...prev, previousOrder: null })),
     handleExit: () => router.push("/tailor/categories"),
 
     deleteConfirmOpen,

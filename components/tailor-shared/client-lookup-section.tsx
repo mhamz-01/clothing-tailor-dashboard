@@ -11,6 +11,7 @@ import { useClientSuggestions } from "@/hooks/shared/use-client-suggestions"
 import { FIELD_CLASS } from "@/lib/constants/tailor-form"
 import { cn } from "@/lib/utils"
 import type { ClientRow, ClientSuggestionField } from "@/types/garment-order"
+import type { HistoryGarmentType, OrderHistoryActions } from "@/types/order-history"
 
 interface ClientNoValidation {
   status: "idle" | "checking" | "ok" | "invalid_format" | "existing"
@@ -45,7 +46,8 @@ interface ClientLookupSectionProps {
   onSelectExistingClient: (client: ClientRow) => void
   onClientDeleted: (clientNo: string) => void
   // Passed through to the Add Client modal (clients.order_type of a new client).
-  orderType?: string
+  orderType?: HistoryGarmentType
+  orderHistory: OrderHistoryActions
 }
 
 function SearchIcon() {
@@ -99,6 +101,7 @@ export function ClientLookupSection({
   onSelectExistingClient,
   onClientDeleted,
   orderType,
+  orderHistory,
 }: ClientLookupSectionProps) {
   const [isAddClientOpen, setIsAddClientOpen] = useState(false)
   const suggestions = useClientSuggestions()
@@ -269,6 +272,8 @@ export function ClientLookupSection({
           clientNo={clientNo}
           garmentType={orderType ?? "kameez_shalwar"}
           lastOrderDate={lastOrderDate}
+          recordNo={recordNo}
+          actions={orderHistory}
           className={cn(field, "bg-[#F1EEE6] tabular-nums text-[#444C60]")}
         />
       </div>

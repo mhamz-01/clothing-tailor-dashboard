@@ -8,8 +8,10 @@ import { MeasurementsPanel } from "@/components/shalwar-kameez/measurements-pane
 import { OrderSummaryPanel } from "@/components/shalwar-kameez/order-summary-panel"
 import { PartDesignTable } from "@/components/tailor-shared/part-design-table"
 import { DiscardConfirmDialog, type DiscardPrompt } from "@/components/tailor-shared/discard-confirm-dialog"
+import { PreviousMeasurementsPanel } from "@/components/tailor-shared/previous-measurements-panel"
 import { PrintSaveDialog } from "@/components/tailor-shared/print-save-dialog"
 import { ReceiptPreviewDialog } from "@/components/tailor-shared/receipt-preview-dialog"
+import { SaveAsNewDialog } from "@/components/tailor-shared/save-as-new-dialog"
 import { StatusToast } from "@/components/tailor-shared/status-toast"
 import { StyleOptionsPanel } from "@/components/shalwar-kameez/style-options-panel"
 import {
@@ -53,7 +55,7 @@ export function ShalwarKameezForm() {
   }, [])
 
   return (
-    <div className="flex h-screen w-screen items-center justify-center overflow-hidden bg-[#0F1626]">
+    <div className="flex h-screen w-screen items-center justify-center overflow-clip bg-[#0F1626]">
       <div
         ref={boardRef}
         style={{ width: BOARD_WIDTH, height: BOARD_HEIGHT }}
@@ -93,18 +95,29 @@ export function ShalwarKameezForm() {
             onAddClient={form.handleAddClient}
             onSelectExistingClient={form.handleSelectExistingClient}
             onClientDeleted={form.handleClientDeleted}
+            orderHistory={form.orderHistory}
           />
 
           <div className="grid min-h-0 flex-1 grid-cols-[228px_1fr_420px] gap-2">
-            <MeasurementsPanel
-              rows={form.measurementRows}
-              note={state.note}
-              onNoteChange={(value) => form.updateField("note", value)}
-              extraNo1={state.extraNo1}
-              onExtraNo1Change={(value) => form.updateField("extraNo1", value)}
-              extraNo2={state.extraNo2}
-              onExtraNo2Change={(value) => form.updateField("extraNo2", value)}
-            />
+            <div className="relative grid min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]">
+              <MeasurementsPanel
+                rows={form.measurementRows}
+                note={state.note}
+                onNoteChange={(value) => form.updateField("note", value)}
+                extraNo1={state.extraNo1}
+                onExtraNo1Change={(value) => form.updateField("extraNo1", value)}
+                extraNo2={state.extraNo2}
+                onExtraNo2Change={(value) => form.updateField("extraNo2", value)}
+                history={form.measurementHistory}
+              />
+              {form.previousMeasurements && (
+                <PreviousMeasurementsPanel
+                  key={form.previousMeasurements.recordNo}
+                  previous={form.previousMeasurements}
+                  onClose={form.closePreviousMeasurements}
+                />
+              )}
+            </div>
 
             <StyleOptionsPanel
               styleFlagItems={form.styleFlagItems}
@@ -136,7 +149,7 @@ export function ShalwarKameezForm() {
 
           <ActionBar
             onPrintReceipt={form.handlePrintReceipt}
-            onSave={form.handleSave}
+            onSave={form.requestSave}
             onClear={() => setDiscardPrompt({ action: "clear", unsaved: form.hasUnsavedChanges() })}
             onPrev={form.handlePrev}
             onNext={form.handleNext}
@@ -168,9 +181,17 @@ export function ShalwarKameezForm() {
 
       <PrintSaveDialog
         open={form.printFlow.open}
+        newOrder={form.newOrder}
         onCancel={form.printFlow.cancel}
         onPrintOnly={form.printFlow.printOnly}
         onSaveAndPrint={form.printFlow.saveAndPrint}
+      />
+
+      <SaveAsNewDialog
+        open={form.saveAsNewOpen}
+        order={form.newOrder}
+        onCancel={form.cancelSaveAsNew}
+        onConfirm={form.confirmSaveAsNew}
       />
 
       <ReceiptPreviewDialog

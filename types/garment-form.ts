@@ -18,6 +18,8 @@ export interface OptionChoice {
   label: string
   // Urdu label printed on the tailor's order sheet (falls back to `label`).
   ur?: string
+  // Full printed-sheet line, when the label and choice can't just be joined.
+  sheetUr?: string
 }
 
 // One measurement row. `column` is the details-table column; `secondColumn`

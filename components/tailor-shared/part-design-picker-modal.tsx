@@ -10,7 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { PART_DESIGN_IMAGES, PART_DESIGN_SIZE_CONFIG } from "@/lib/constants/shalwar-kameez"
+import { PART_DESIGN_SIZE_CONFIG, designLabel, pickableDesigns } from "@/lib/constants/shalwar-kameez"
 import { cn } from "@/lib/utils"
 import { formatSizeLabel } from "@/lib/utils/format-size"
 import type { CheckboxItem, PartDesignKey, PartDesignRowState } from "@/types/shalwar-kameez"
@@ -76,7 +76,7 @@ export function PartDesignPickerModal({ open, row, onOpenChange, onChange, fiveB
 
   const { designNo, size1, size2 } = row
 
-  const images = PART_DESIGN_IMAGES[row.key]
+  const images = pickableDesigns(row.key)
   const imageColumns = IMAGE_COLUMNS_BY_PART[row.key] ?? DEFAULT_IMAGE_COLUMNS
   const imageRowHeight = IMAGE_ROW_HEIGHT_BY_PART[row.key] ?? DEFAULT_IMAGE_ROW_HEIGHT
   const sizeConfig = PART_DESIGN_SIZE_CONFIG[row.key]
@@ -143,7 +143,7 @@ export function PartDesignPickerModal({ open, row, onOpenChange, onChange, fiveB
                   )}
                 >
                   {/* object-contain (not cover) — these are line-art references, cropping would cut off part of the design */}
-                  <Image src={image.src} alt={`${row.label} ${image.value}`} fill sizes="220px" className="object-contain" />
+                  <Image src={image.src} alt={`${row.label} ${designLabel(row.key, image.value)}`} fill sizes="220px" className="object-contain" />
                   <span
                     className={cn(
                       "absolute top-1.5 left-1.5 flex size-5 items-center justify-center rounded-sm border",
@@ -153,7 +153,7 @@ export function PartDesignPickerModal({ open, row, onOpenChange, onChange, fiveB
                     {selected && <Check className="size-3.5 text-white" strokeWidth={3} />}
                   </span>
                   <span className="absolute right-1.5 bottom-1.5 rounded-[3px] bg-[#1F2A44]/70 px-1.5 py-0.5 text-[11px] font-bold text-white">
-                    {image.value}
+                    {designLabel(row.key, image.value)}
                   </span>
                 </button>
               )

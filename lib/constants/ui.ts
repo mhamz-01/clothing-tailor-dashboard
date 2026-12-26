@@ -5,3 +5,6 @@ export const CLIENT_SUGGESTION_DEBOUNCE_MS = 150
 export const COMBOBOX_CLOSE_DELAY_MS = 150
 export const TOAST_LIMIT = 3
 export const TOAST_AUTO_DISMISS_MS = 3500
+// How long the order sheets' status card stays up. "loading" is replaced by its
+// result; its limit only clears a loader whose request never came back.
+export const TOAST_DURATION_MS = { loading: 20_000, info: 3500, success: 3500, error: 8000 }

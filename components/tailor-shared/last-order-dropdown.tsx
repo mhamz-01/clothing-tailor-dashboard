@@ -1,19 +1,24 @@
 "use client"
 
-import { QueryErrorResetBoundary } from "@tanstack/react-query"
 import { ChevronDown } from "lucide-react"
-import { Component, Suspense, useState, type ReactNode } from "react"
+import { useState, type ReactNode } from "react"
+import { ClientOrdersBoundary } from "@/components/tailor-shared/client-orders-boundary"
+import { DiscardConfirmDialog } from "@/components/tailor-shared/discard-confirm-dialog"
 import { useClientOrders, usePrefetchClientOrders } from "@/hooks/garment-order/use-client-orders"
 import { CLIENT_NO_PATTERN } from "@/lib/constants/tailor-form"
 import { cn } from "@/lib/utils"
 import { formatDueDate } from "@/lib/utils/date"
 import type { ClientOrderSummary } from "@/types/garment-order"
+import type { HistoryGarmentType, HistoryOrder, OrderHistoryActions } from "@/types/order-history"
 
 interface LastOrderDropdownProps {
   clientNo: string
-  garmentType: string
+  garmentType: HistoryGarmentType
   // "YYYY-MM-DD" shown in the closed field, "" for none.
   lastOrderDate: string
+  // Record on the sheet now; its row is marked.
+  recordNo: string
+  actions: OrderHistoryActions
   className?: string
 }
 
@@ -83,15 +88,37 @@ function OrdersSkeleton() {
   )
 }
 
-function OrdersList({ clientNo, garmentType }: { clientNo: string; garmentType: string }) {
+interface OrdersListProps {
+  clientNo: string
+  garmentType: HistoryGarmentType
+  recordNo: string
+  onPick: (order: HistoryOrder, latestBookDate: string) => void
+}
+
+function OrdersList({ clientNo, garmentType, recordNo, onPick }: OrdersListProps) {
   const orders = useClientOrders(clientNo, garmentType)
   if (orders.length === 0) {
     return <p className="px-3 py-2 text-[14px] font-medium text-[#444C60]">No previous orders on this sheet.</p>
   }
   return (
     <OrdersTable>
-      {orders.map((order) => (
-        <tr key={order.orderId} className="animate-in border-t border-[#E9E4D8] duration-200 fade-in-0 motion-reduce:animate-none">
+      {orders.map((entry) => {
+        const order = entry.summary
+        const isCurrent = String(order.orderId) === recordNo
+        const pick = () => onPick(entry, orders[0].summary.bookDate)
+        return (
+        <tr
+          key={order.orderId}
+          tabIndex={0}
+          aria-current={isCurrent}
+          title={`Show Record ${order.orderId} on the sheet`}
+          onClick={pick}
+          onKeyDown={(e) => e.key === "Enter" && pick()}
+          className={cn(
+            "animate-in cursor-pointer border-t border-[#E9E4D8] outline-none duration-200 fade-in-0 hover:bg-[#E3E8F3] focus-visible:bg-[#E3E8F3] motion-reduce:animate-none",
+            isCurrent && "bg-[#F1EEE6]"
+          )}
+        >
           {COLUMNS.map(({ label, align, bold, value }) => (
             <td
               key={label}
@@ -106,44 +133,30 @@ function OrdersList({ clientNo, garmentType }: { clientNo: string; garmentType: 
             </td>
           ))}
         </tr>
-      ))}
+        )
+      })}
     </OrdersTable>
   )
 }
 
-class OrdersErrorBoundary extends Component<{ onRetry: () => void; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false }
-
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-
-  retry = () => {
-    this.props.onRetry()
-    this.setState({ failed: false })
-  }
-
-  render() {
-    if (!this.state.failed) return this.props.children
-    return (
-      <p role="alert" className="flex items-center gap-3 px-3 py-2 text-[14px] font-medium text-[#A12B1D]">
-        Couldn&apos;t load orders — check the connection.
-        <button type="button" onClick={this.retry} className="font-bold underline">
-          Try again
-        </button>
-      </p>
-    )
-  }
-}
-
 // The client strip's Last Order field: shows the date, and opens to the client's
 // recent orders on this sheet (last saved first) with quantities and amounts.
-export function LastOrderDropdown({ clientNo, garmentType, lastOrderDate, className }: LastOrderDropdownProps) {
+// Clicking one shows that whole order on the sheet, after a warning if the sheet
+// holds unsaved data.
+export function LastOrderDropdown({ clientNo, garmentType, lastOrderDate, recordNo, actions, className }: LastOrderDropdownProps) {
   const [open, setOpen] = useState(false)
+  // Picked order waiting for the "unsaved data will be lost" answer.
+  const [pending, setPending] = useState<{ order: HistoryOrder; latestBookDate: string } | null>(null)
   const prefetch = usePrefetchClientOrders()
   const normalized = clientNo.trim().toUpperCase()
   const canOpen = CLIENT_NO_PATTERN.test(normalized)
   const isOpen = open && canOpen
+
+  function handlePick(order: HistoryOrder, latestBookDate: string) {
+    setOpen(false)
+    if (actions.hasUnsavedChanges()) setPending({ order, latestBookDate })
+    else actions.onOpen(order, latestBookDate)
+  }
 
   return (
     <div
@@ -179,17 +192,20 @@ export function LastOrderDropdown({ clientNo, garmentType, lastOrderDate, classN
           tabIndex={-1}
           className="absolute top-full right-0 z-30 mt-1 max-h-[300px] w-max min-w-full origin-top-right animate-in overflow-y-auto rounded-[5px] border border-[#6A6F7E] bg-white shadow-[0_8px_24px_rgba(15,22,38,0.28)] outline-none duration-200 ease-out fade-in-0 slide-in-from-top-2 motion-reduce:animate-none"
         >
-          <QueryErrorResetBoundary>
-            {({ reset }) => (
-              <OrdersErrorBoundary key={`${normalized}/${garmentType}`} onRetry={reset}>
-                <Suspense fallback={<OrdersSkeleton />}>
-                  <OrdersList clientNo={normalized} garmentType={garmentType} />
-                </Suspense>
-              </OrdersErrorBoundary>
-            )}
-          </QueryErrorResetBoundary>
+          <ClientOrdersBoundary key={`${normalized}/${garmentType}`} fallback={<OrdersSkeleton />}>
+            <OrdersList clientNo={normalized} garmentType={garmentType} recordNo={recordNo} onPick={handlePick} />
+          </ClientOrdersBoundary>
         </div>
       )}
+
+      <DiscardConfirmDialog
+        prompt={pending && { action: "open", unsaved: true }}
+        onCancel={() => setPending(null)}
+        onConfirm={() => {
+          if (pending) actions.onOpen(pending.order, pending.latestBookDate)
+          setPending(null)
+        }}
+      />
     </div>
   )
 }

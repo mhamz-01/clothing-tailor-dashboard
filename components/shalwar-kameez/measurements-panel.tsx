@@ -1,8 +1,10 @@
+import { MeasurementHistoryButton } from "@/components/tailor-shared/measurement-history-button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { FIELD_CLASS, NO_SPINNER_CLASS } from "@/lib/constants/shalwar-kameez"
 import { cn } from "@/lib/utils"
 import { handleGridArrowKeyDown } from "@/lib/utils/keyboard-nav"
+import type { MeasurementHistory } from "@/types/order-history"
 import type { MeasurementRow } from "@/types/shalwar-kameez"
 
 interface MeasurementsPanelProps {
@@ -13,6 +15,7 @@ interface MeasurementsPanelProps {
   onExtraNo1Change: (value: string) => void
   extraNo2: string
   onExtraNo2Change: (value: string) => void
+  history: MeasurementHistory
 }
 
 // Left column of the form. Mirrors the Claude Design spec (Shalwar Kameez
@@ -38,6 +41,7 @@ export function MeasurementsPanel({
   onExtraNo1Change,
   extraNo2,
   onExtraNo2Change,
+  history,
 }: MeasurementsPanelProps) {
   return (
     <div
@@ -46,7 +50,10 @@ export function MeasurementsPanel({
       onKeyDown={handleGridArrowKeyDown}
     >
       <div className="flex items-center justify-between border-b border-[#D9D4C6] pb-[5px]">
-        <span className="text-[10px] font-bold tracking-[0.09em] text-[#444C60] uppercase">Measurements</span>
+        <div className="flex items-center gap-1">
+          <span className="text-[10px] font-bold tracking-[0.09em] text-[#444C60] uppercase">Measurements</span>
+          <MeasurementHistoryButton history={history} />
+        </div>
         <span className="font-[family-name:var(--font-naskh)] text-[13px] font-bold text-[#444C60]" dir="rtl">
           پیمائش
         </span>

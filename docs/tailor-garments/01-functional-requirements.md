@@ -57,7 +57,7 @@ starts empty and the tailor fills it; an unanswered row is saved as empty (null)
 | Group | Choices |
 |---|---|
 | Gala | V Gala `v_gala`, Ban Gala `ban_gala`, U Gala `u_gala` |
-| Ghera | Gol `gol`, None `none` |
+| Ghera | Ghera Gol `gol`, None `none` |
 | Shoulder | Shoulder Down `shoulder_down`, Seedha Shoulder `seedha_shoulder`, None `none` |
 
 **Pant**

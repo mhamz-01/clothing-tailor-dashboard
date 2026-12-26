@@ -13,7 +13,7 @@ import {
 
 // Which button was clicked, and whether the sheet had unsaved data at that moment.
 export interface DiscardPrompt {
-  action: "clear" | "exit"
+  action: "clear" | "exit" | "open"
   unsaved: boolean
 }
 
@@ -42,6 +42,18 @@ const TEXT = {
       confirm: "Exit",
     },
   },
+  open: {
+    unsaved: {
+      title: "Open this order without saving?",
+      body: "This sheet has data that isn't saved. If you open the old order, that data will be lost.",
+      confirm: "Open anyway",
+    },
+    clean: {
+      title: "Open this order?",
+      body: "There is nothing unsaved on this sheet. The old order will be shown on it.",
+      confirm: "Open order",
+    },
+  },
 }
 
 interface DiscardConfirmDialogProps {
@@ -51,7 +63,7 @@ interface DiscardConfirmDialogProps {
   onConfirm: () => void
 }
 
-// Confirmation for the order sheets' Clear and Exit buttons.
+// Confirmation for the order sheets' Clear and Exit buttons and Last Order picks.
 export function DiscardConfirmDialog({ prompt, onCancel, onConfirm }: DiscardConfirmDialogProps) {
   const unsaved = prompt?.unsaved ?? false
   const text = TEXT[prompt?.action ?? "clear"][unsaved ? "unsaved" : "clean"]

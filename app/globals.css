@@ -176,3 +176,34 @@
 }
 .sk-dark { --sk-base: #223052; --sk-shine: rgba(255, 255, 255, 0.08); }
 @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+
+/* ---- Status card (components/tailor-shared/status-toast.tsx) ---------------
+   Loader ring, drawn check mark, error shake and the bar along the bottom. */
+@keyframes status-spin { to { transform: rotate(360deg); } }
+@keyframes status-pop {
+  from { opacity: 0; transform: scale(0.5); }
+  60% { transform: scale(1.12); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes status-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes status-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
+}
+@keyframes status-stitch { to { background-position-x: 22px; } }
+@keyframes status-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.status-spin { animation: status-spin 1.1s linear infinite; }
+.status-pop { animation: status-pop 0.35s ease-out backwards; }
+.status-draw { stroke-dasharray: 1; animation: status-draw 0.35s 0.15s ease-out backwards; }
+.status-shake { animation: status-shake 0.42s ease-in-out; }
+.status-stitch {
+  background: repeating-linear-gradient(90deg, #F2B63C 0 14px, transparent 14px 22px);
+  background-size: 22px 100%;
+  animation: status-stitch 0.5s linear infinite;
+}
+.status-countdown { transform-origin: left; animation: status-countdown linear forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .status-spin { animation-duration: 3s; }
+  .status-pop, .status-draw, .status-shake, .status-stitch, .status-countdown { animation: none; }
+}

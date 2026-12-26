@@ -1,3 +1,6 @@
+import type { LatestClientOrder } from "@/types/garment-order"
+import type { OpenedOrder } from "@/types/order-history"
+
 // Keys below intentionally mirror the column/enum names in tailor-schema-supabase.md
 // (measurements -> shalwar_kameez_details, radios -> *_type_code enums, styleFlags ->
 // style_flag_code) so wiring this form up to Supabase later is a straight mapping.
@@ -104,11 +107,18 @@ export interface ShalwarKameezFormState {
   bainSize: string
   collarSize: string
   order: OrderAmounts
+  // Tailoring Amt (and the Suit Qty it was for) of a past order opened from
+  // Last Order; null = use the Settings price.
+  savedTailoring: { amount: number; quantity: number } | null
+  // Old order opened from Last Order; Save files it as a new one.
+  openedOrder: OpenedOrder | null
+  // Order picked from the measurement history icon, shown beside the live measurements.
+  previousOrder: { clientNo: string; order: LatestClientOrder; bookDate: string } | null
   statusMsg: string
   statusKind: StatusKind
 }
 
-export type StatusKind = "idle" | "info" | "success" | "error"
+export type StatusKind = "idle" | "loading" | "info" | "success" | "error"
 
 // View-model rows handed to presentational components — each item already carries
 // its own change handler so the components stay generic and stateless.

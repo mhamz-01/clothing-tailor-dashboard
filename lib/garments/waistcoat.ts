@@ -38,7 +38,7 @@ export const waistcoat: GarmentDefinition = {
       valueKind: "text",
       defaultValue: "",
       choices: [
-        { value: "gol", label: "Gol", ur: "گول" },
+        { value: "gol", label: "Ghera Gol", ur: "گھیرا گول" },
         { value: "none", label: "None", ur: "کوئی نہیں" },
       ],
     },

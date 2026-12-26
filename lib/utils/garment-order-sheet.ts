@@ -21,7 +21,7 @@ import { buildOrderSheetHtml, type OrderSheetDesignItem } from "@/lib/utils/orde
 import type { PartDesignKey } from "@/types/shalwar-kameez"
 import { escapeHtml } from "@/lib/utils/html"
 import { formatSizeLabel } from "@/lib/utils/format-size"
-import type { GarmentBilling, GarmentDefinition, GarmentFormValues, OptionChoice } from "@/types/garment-form"
+import type { GarmentBilling, GarmentDefinition, GarmentFormValues, OptionChoice, RadioSection } from "@/types/garment-form"
 
 export interface GarmentOrderSheetData {
   definition: GarmentDefinition
@@ -78,6 +78,17 @@ function measurementRows(data: GarmentOrderSheetData): string {
     .join("")
 }
 
+// Choice and label as one phrase ("شیروانی گلا", "2 بٹن"). The label is left out
+// when the choice already says it: "گول دامن", or "شولڈر ڈاؤن", where the label
+// کندھا is the same word in Urdu.
+function oneLineText(section: RadioSection, value: string): string {
+  const choice = section.choices.find((option) => option.value === value)
+  if (choice?.sheetUr) return choice.sheetUr
+  const text = choice?.ur ?? choice?.label ?? value
+  const label = section.titleSheetUr ?? section.title
+  return section.column === "shoulder" || text.includes(label) ? text : `${text} ${label}`
+}
+
 function optionRows(data: GarmentOrderSheetData): string {
   const { definition, values } = data
   const rows: string[] = []
@@ -87,14 +98,19 @@ function optionRows(data: GarmentOrderSheetData): string {
     if (data.definition.key === "waistcoat" && section.column === "gala" && GALA_IMAGES[data.values.options.gala ?? ""]) continue
     const selected = values.options[section.column]
     if (!selected) continue
-    // Waistcoat: "None" means nothing to stitch, so the row is left off the sheet.
-    if (section.column === "shoulder" && selected === "none" && (definition.key === "waistcoat" || definition.key === "coat")) continue
-    if (definition.key === "waistcoat" && ((section.column !== "shoulder" && selected === "none") || (section.column === "fancy_button" && selected === "no"))) continue
+    // Waistcoat, Coat and Pant print each pick as one phrase. "None" means nothing to stitch, so the row is left off the sheet.
+    const isOneLine = definition.key === "waistcoat" || definition.key === "coat" || definition.key === "pant"
+    if (isOneLine && selected === "none") continue
+    if (definition.key === "waistcoat" && section.column === "fancy_button" && selected === "no") continue
 
     // Waistcoat Fancy Button: when "Yes", the sheet just says so (one full-width
     // cell); "No" / unselected prints nothing (skipped above).
     if (definition.key === "waistcoat" && section.column === "fancy_button") {
       rows.push(`<tr><td colspan="2" class="ur" dir="rtl" style="text-align:center">${escapeHtml(section.titleSheetUr ?? section.title)}</td></tr>`)
+      continue
+    }
+    if (isOneLine) {
+      rows.push(`<tr><td colspan="2" class="ur" dir="rtl" style="text-align:center">${escapeHtml(oneLineText(section, selected))}</td></tr>`)
       continue
     }
     const design = section.designNo ? values.options[section.designNo.column] : ""

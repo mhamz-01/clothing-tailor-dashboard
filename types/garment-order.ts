@@ -44,7 +44,7 @@ export interface ClientSearchQuery {
 // Client strip fields that offer an as-you-type drop list (not Client No., by client request).
 export type ClientSuggestionField = "clientName" | "phoneNo"
 
-// One past order in the client strip's Last Order dropdown.
+// Dates and amounts of one past order (Last Order dropdown).
 export interface ClientOrderSummary {
   orderId: number
   bookDate: string

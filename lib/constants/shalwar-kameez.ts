@@ -126,7 +126,8 @@ const PART_DESIGN_ASSETS: Record<PartDesignKey, { dir: string; prefix: string; i
     images: [{ n: 1 }, { n: 2 }, { n: 3, file: "kaf3-v2" }, { n: 4 }, { n: 5, ext: "png" }],
   },
   buttonPatti: { dir: "bpatti", prefix: "bpatti", images: sequentialImages(7) },
-  jaib: { dir: "pockets", prefix: "pocket", images: sequentialImages(11) },
+  // 12 = Turn Jaib, 13 = Jaib ke neeche jaib: plain pocket (8) with the Urdu name inside.
+  jaib: { dir: "pockets", prefix: "pocket", images: [...sequentialImages(11), { n: 12, ext: "png" }, { n: 13, ext: "png" }] },
 }
 
 export const PART_DESIGN_IMAGES: Record<PartDesignKey, PartDesignImageOption[]> = Object.fromEntries(
@@ -138,6 +139,32 @@ export const PART_DESIGN_IMAGES: Record<PartDesignKey, PartDesignImageOption[]> 
     })),
   ])
 ) as Record<PartDesignKey, PartDesignImageOption[]>
+
+// Designs no longer offered in the picker (client request 2026-12-26). They stay
+// in PART_DESIGN_IMAGES so older orders saved with them still print their picture.
+const RETIRED_DESIGNS: Partial<Record<PartDesignKey, string[]>> = { jaib: ["1", "2", "5"] }
+
+export function pickableDesigns(key: PartDesignKey): PartDesignImageOption[] {
+  return PART_DESIGN_IMAGES[key].filter((image) => !RETIRED_DESIGNS[key]?.includes(image.value))
+}
+
+// The number shown on screen. Where designs were retired, the rest count 1, 2, 3...
+// with no gaps, while orders keep saving the original design number, so older
+// orders still point at the right picture. A retired design shows as "Old 1".
+export function designLabel(key: PartDesignKey, value: string): string {
+  if (!RETIRED_DESIGNS[key] || !value) return value
+  const position = pickableDesigns(key).findIndex((image) => image.value === value)
+  return position >= 0 ? String(position + 1) : `Old ${value}`
+}
+
+// Reverse of designLabel, for a number typed by hand. A number that isn't on
+// offer is ignored; deleting characters down to no match empties the box.
+export function designFromTyped(key: PartDesignKey, typed: string, current: string): string {
+  if (!RETIRED_DESIGNS[key]) return typed
+  const match = pickableDesigns(key)[Number(typed.trim()) - 1]
+  if (match) return match.value
+  return typed.trim().length < designLabel(key, current).length ? "" : current
+}
 
 // Visible (non-dropdown) size scroll-lists shown in the part-design picker
 // modal — each part has its own vocabulary/range, not one shared list.
@@ -200,12 +227,13 @@ export const PART_DESIGN_SIZE_CONFIG: Record<PartDesignKey, PartDesignSizeConfig
     size2Label: "Turn",
     size2Options: quarterRange(1, 3.5),
   },
-  // Kuf: Chorai (width) 7 to 8 3/4 and Lambai (length) 1 3/4 to 3 1/2,
+  // Kuf: Size 1 is the chorai (width), 7 to 11 1/2 (client request 2026-12-26), and
+  // Size 2 the lambai (length), 1 3/4 to 3 1/2,
   // per the client's handwritten size sheet (2026-10-27).
   kuf: {
-    size1Label: "Chorai",
-    size1Options: quarterRange(7, 8.75),
-    size2Label: "Lambai",
+    size1Label: "Size 1",
+    size1Options: quarterRange(7, 11.5),
+    size2Label: "Size 2",
     size2Options: quarterRange(1.75, 3.5),
   },
   buttonPatti: {

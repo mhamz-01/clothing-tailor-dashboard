@@ -1,6 +1,7 @@
 import { Fragment, useState } from "react"
 import { PartDesignPickerModal } from "@/components/tailor-shared/part-design-picker-modal"
 import { Input } from "@/components/ui/input"
+import { designFromTyped, designLabel } from "@/lib/constants/shalwar-kameez"
 import { FIELD_CLASS } from "@/lib/constants/tailor-form"
 import { cn } from "@/lib/utils"
 import { formatSizeLabel } from "@/lib/utils/format-size"
@@ -44,8 +45,8 @@ export function PartDesignTable({ rows, onSizeChange, fiveButtonsItem }: PartDes
         {rows.map((row, index) => (
           <Fragment key={row.key}>
             <Input
-              value={row.designNo}
-              onChange={(e) => onSizeChange(index, "designNo", e.target.value)}
+              value={designLabel(row.key, row.designNo)}
+              onChange={(e) => onSizeChange(index, "designNo", designFromTyped(row.key, e.target.value, row.designNo))}
               placeholder="—"
               className={cn(FIELD_CLASS, "h-[23px] text-center")}
               data-nav-row={index}

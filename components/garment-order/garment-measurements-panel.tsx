@@ -1,9 +1,11 @@
+import { MeasurementHistoryButton } from "@/components/tailor-shared/measurement-history-button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { FIELD_CLASS, NO_SPINNER_CLASS } from "@/lib/constants/tailor-form"
 import { cn } from "@/lib/utils"
 import { handleGridArrowKeyDown } from "@/lib/utils/keyboard-nav"
 import type { GarmentMeasurement } from "@/types/garment-form"
+import type { MeasurementHistory } from "@/types/order-history"
 
 interface GarmentMeasurementsPanelProps {
   measurements: GarmentMeasurement[]
@@ -11,6 +13,7 @@ interface GarmentMeasurementsPanelProps {
   onChange: (column: string, value: string) => void
   note: string
   onNoteChange: (value: string) => void
+  history: MeasurementHistory
 }
 
 const inputClass = cn(FIELD_CLASS, NO_SPINNER_CLASS, "h-[23px]")
@@ -19,7 +22,7 @@ const inputClass = cn(FIELD_CLASS, NO_SPINNER_CLASS, "h-[23px]")
 // the Shirt sheet) with its Urdu name, then the Note box. Rows come straight
 // from the garment definition. Arrow keys step between boxes (keyboard-nav),
 // same convention as the Shalwar Kameez measurements panel.
-export function GarmentMeasurementsPanel({ measurements, values, onChange, note, onNoteChange }: GarmentMeasurementsPanelProps) {
+export function GarmentMeasurementsPanel({ measurements, values, onChange, note, onNoteChange, history }: GarmentMeasurementsPanelProps) {
   const hasPairs = measurements.some((m) => m.secondColumn)
 
   return (
@@ -29,7 +32,10 @@ export function GarmentMeasurementsPanel({ measurements, values, onChange, note,
       onKeyDown={handleGridArrowKeyDown}
     >
       <div className="flex items-center justify-between border-b border-[#D9D4C6] pb-[5px]">
-        <span className="text-[10px] font-bold tracking-[0.09em] text-[#444C60] uppercase">Measurements</span>
+        <div className="flex items-center gap-1">
+          <span className="text-[10px] font-bold tracking-[0.09em] text-[#444C60] uppercase">Measurements</span>
+          <MeasurementHistoryButton history={history} />
+        </div>
         <span className="font-[family-name:var(--font-naskh)] text-[13px] font-bold text-[#444C60]" dir="rtl">
           پیمائش
         </span>

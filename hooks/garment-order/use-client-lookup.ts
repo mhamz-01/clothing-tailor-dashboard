@@ -2,6 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query"
 import { useRef, useState } from "react"
+import { errorMessage } from "@/lib/utils/error-message"
 import { CLIENT_NO_PATTERN } from "@/lib/constants/tailor-form"
 import { fetchLatestGarmentOrder } from "@/lib/queries/garment-order-records"
 import { searchClients } from "@/lib/queries/garment-orders"
@@ -24,12 +25,14 @@ export interface ClientIdentity {
 export interface ClientLookupHost {
   garment: GarmentKey
   identity: ClientIdentity
-  // A located client's identity went into the form (delivery date re-derives).
+  // Starts a blank sheet for a located client (keeping Book Date), so nothing
+  // from whoever was on screen before carries over to them.
   applyClient: (client: ClientRow) => void
   // The client's newest order of this garment prefills measurements/options.
   applyLatestOrder: (order: GarmentOrderRecord) => void
-  // Identity only (name search) with no order loaded.
-  applyIdentity: (client: ClientRow) => void
+  // Identity only (name search) with no order loaded. `keepValues` is true when
+  // the sheet already belongs to this client; otherwise it must be blanked.
+  applyIdentity: (client: ClientRow, keepValues: boolean) => void
   // Blank form that keeps only Book Date, seeded with this identity.
   startFresh: (identity: ClientIdentity) => void
   // The client currently on screen was deleted from the Add Client modal.
@@ -56,10 +59,6 @@ interface ClientHistory {
   index: number
 }
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "Something went wrong."
-}
-
 // Client No. entry, name/phone search, the match picker, Add Client hand-offs
 // and Prev/Next history for the Waistcoat/Pant/Coat/Shirt forms. Mirrors the
 // Shalwar Kameez form's behaviour, but with the form state injected through
@@ -73,6 +72,18 @@ export function useClientLookup(host: ClientLookupHost) {
   const [matchPicker, setMatchPicker] = useState<{ kind: "name" | "phone"; matches: ClientRow[] } | null>(null)
   // Client No. already known to exist (or to be new) - skips re-checking it.
   const knownClientNoRef = useRef<string | null>(null)
+  // Whose measurements/options are on the sheet. Not the same as the Client No.
+  // box, which can hold a number that was typed but not looked up yet.
+  const sheetClientNoRef = useRef<string | null>(null)
+  // Bumped whenever the sheet changes hands, so a slow load for one client can't
+  // land on the sheet after the tailor has moved on to another.
+  const loadSeqRef = useRef(0)
+
+  function claimSheet(clientNo: string | null): number {
+    sheetClientNoRef.current = clientNo
+    loadSeqRef.current += 1
+    return loadSeqRef.current
+  }
 
   const garmentLabel = host.garment
 
@@ -108,15 +119,19 @@ export function useClientLookup(host: ClientLookupHost) {
 
   async function loadClient(clientNo: string, knownClient?: ClientRow) {
     knownClientNoRef.current = clientNo
+    loadSeqRef.current += 1
+    let seq = loadSeqRef.current
     if (knownClient) queryClient.setQueryData(queryKeys.clientByNo(clientNo), [knownClient])
     setAsyncResult({ normalized: clientNo, status: "existing", message: "Loading client…" })
 
     try {
       const client = knownClient ?? (await fetchClientRowCached(clientNo))
+      if (seq !== loadSeqRef.current) return
       if (!client) {
         setAsyncResult({ normalized: clientNo, status: "existing", message: "Client not found." })
         return
       }
+      seq = claimSheet(clientNo)
       host.applyClient(client)
       setAsyncResult({
         normalized: clientNo,
@@ -125,6 +140,7 @@ export function useClientLookup(host: ClientLookupHost) {
       })
 
       const latest = await fetchLatestCached(clientNo)
+      if (seq !== loadSeqRef.current) return
       if (latest) host.applyLatestOrder(latest)
       setAsyncResult({
         normalized: clientNo,
@@ -156,6 +172,7 @@ export function useClientLookup(host: ClientLookupHost) {
       if (!client) {
         knownClientNoRef.current = normalized
         setAsyncResult({ normalized, status: "ok", message: "" })
+        claimSheet(normalized)
         host.startFresh({ clientNo: normalized, clientName: "", phoneNo: "" })
         return
       }
@@ -182,6 +199,7 @@ export function useClientLookup(host: ClientLookupHost) {
   function handleAddClient(client: ClientIdentity) {
     knownClientNoRef.current = null
     setAsyncResult(null)
+    claimSheet(client.clientNo.trim().toUpperCase())
     host.startFresh(client)
   }
 
@@ -206,13 +224,16 @@ export function useClientLookup(host: ClientLookupHost) {
     queryClient.setQueryData(queryKeys.clientByNo(normalized), [client])
     knownClientNoRef.current = normalized
     setAsyncResult({ normalized, status: "ok", message: "" })
-    host.applyIdentity(client)
+    const keepValues = sheetClientNoRef.current === normalized
+    claimSheet(normalized)
+    host.applyIdentity(client, keepValues)
     pushHistory(normalized)
   }
 
   async function loadLatestForResolved(client: ClientRow) {
+    const seq = loadSeqRef.current
     const latest = await fetchLatestCached(client.clientNo)
-    if (!latest) return
+    if (!latest || seq !== loadSeqRef.current) return
     host.applyLatestOrder(latest)
     host.flash(`Client found — loaded previous ${garmentLabel} order.`, "success")
   }
@@ -223,7 +244,7 @@ export function useClientLookup(host: ClientLookupHost) {
       host.flash("Enter a Client Name to search.", "error")
       return
     }
-    host.flash("Searching by client name…")
+    host.flash("Searching by client name…", "loading")
     try {
       const results = await searchClients({ clientName: name })
       if (results.length === 0) return host.flash("No matching client found.", "error")
@@ -244,11 +265,12 @@ export function useClientLookup(host: ClientLookupHost) {
       host.flash("Enter a Phone No to search.", "error")
       return
     }
-    host.flash("Searching by phone no…")
+    host.flash("Searching by phone no…", "loading")
     try {
       const results = await searchClients({ phoneNo: phone })
       if (results.length === 0) {
         host.flash("No matching client found.", "error")
+        claimSheet(null)
         host.startFresh({ clientNo: "", clientName: "", phoneNo: phone })
         return
       }
@@ -296,11 +318,12 @@ export function useClientLookup(host: ClientLookupHost) {
     setPendingNav(null)
   }
 
-  // Called after a save or a Record No. search: the client is known to exist
+  // Called after a save, a Record No. search or a Last Order pick: the client is known to exist
   // and joins the Prev/Next history.
   function registerClient(clientNo: string, clientName: string) {
     const normalized = clientNo.trim().toUpperCase()
     knownClientNoRef.current = normalized
+    claimSheet(normalized)
     setAsyncResult({ normalized, status: "existing", message: `Existing client — ${clientName}.` })
     pushHistory(normalized)
   }
@@ -309,6 +332,7 @@ export function useClientLookup(host: ClientLookupHost) {
   function reset() {
     setAsyncResult(null)
     knownClientNoRef.current = null
+    claimSheet(null)
   }
 
   return {

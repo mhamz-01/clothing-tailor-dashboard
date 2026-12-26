@@ -9,8 +9,10 @@ import { ClientLookupSection } from "@/components/tailor-shared/client-lookup-se
 import { ClientMatchPickerModal } from "@/components/tailor-shared/client-match-picker-modal"
 import { PartDesignTable } from "@/components/tailor-shared/part-design-table"
 import { DiscardConfirmDialog, type DiscardPrompt } from "@/components/tailor-shared/discard-confirm-dialog"
+import { PreviousMeasurementsPanel } from "@/components/tailor-shared/previous-measurements-panel"
 import { PrintSaveDialog } from "@/components/tailor-shared/print-save-dialog"
 import { ReceiptPreviewDialog } from "@/components/tailor-shared/receipt-preview-dialog"
+import { SaveAsNewDialog } from "@/components/tailor-shared/save-as-new-dialog"
 import { StatusToast } from "@/components/tailor-shared/status-toast"
 import {
   AlertDialog,
@@ -69,7 +71,7 @@ export function GarmentOrderForm({ definition }: { definition: GarmentDefinition
   }
 
   return (
-    <div className="flex h-screen w-screen items-center justify-center overflow-hidden bg-[#0F1626]">
+    <div className="flex h-screen w-screen items-center justify-center overflow-clip bg-[#0F1626]">
       <div
         ref={boardRef}
         style={{ width: BOARD_WIDTH, height: BOARD_HEIGHT }}
@@ -112,16 +114,27 @@ export function GarmentOrderForm({ definition }: { definition: GarmentDefinition
             onAddClient={lookup.handleAddClient}
             onSelectExistingClient={lookup.handleSelectExistingClient}
             onClientDeleted={lookup.handleClientDeleted}
+            orderHistory={form.orderHistory}
           />
 
           <div className={`grid min-h-0 flex-1 gap-2 ${hasPairs ? "grid-cols-[300px_1fr_420px]" : "grid-cols-[228px_1fr_420px]"}`}>
-            <GarmentMeasurementsPanel
-              measurements={definition.measurements}
-              values={state.values.measurements}
-              onChange={form.setMeasurement}
-              note={state.values.note}
-              onNoteChange={form.setNote}
-            />
+            <div className="relative grid min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]">
+              <GarmentMeasurementsPanel
+                measurements={definition.measurements}
+                values={state.values.measurements}
+                onChange={form.setMeasurement}
+                note={state.values.note}
+                onNoteChange={form.setNote}
+                history={form.measurementHistory}
+              />
+              {form.previousMeasurements && (
+                <PreviousMeasurementsPanel
+                  key={form.previousMeasurements.recordNo}
+                  previous={form.previousMeasurements}
+                  onClose={form.closePreviousMeasurements}
+                />
+              )}
+            </div>
 
             <GarmentOptionsPanel
               definition={definition}
@@ -150,7 +163,7 @@ export function GarmentOrderForm({ definition }: { definition: GarmentDefinition
 
           <ActionBar
             onPrintReceipt={form.openReceiptPreview}
-            onSave={form.handleSave}
+            onSave={form.requestSave}
             onClear={() => setDiscardPrompt({ action: "clear", unsaved: form.hasUnsavedChanges() })}
             onPrev={lookup.handlePrev}
             onNext={lookup.handleNext}
@@ -180,9 +193,17 @@ export function GarmentOrderForm({ definition }: { definition: GarmentDefinition
 
       <PrintSaveDialog
         open={form.printFlow.open}
+        newOrder={form.newOrder}
         onCancel={form.printFlow.cancel}
         onPrintOnly={form.printFlow.printOnly}
         onSaveAndPrint={form.printFlow.saveAndPrint}
+      />
+
+      <SaveAsNewDialog
+        open={form.saveAsNewOpen}
+        order={form.newOrder}
+        onCancel={form.cancelSaveAsNew}
+        onConfirm={form.confirmSaveAsNew}
       />
 
       <ReceiptPreviewDialog

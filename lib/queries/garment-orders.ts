@@ -3,7 +3,6 @@ import type {
   ButtonTypePriceRow,
   CatalogOptions,
   CatalogRow,
-  ClientOrderSummary,
   ClientRow,
   ClientSearchQuery,
   ClientSuggestionField,
@@ -156,38 +155,6 @@ export async function suggestClients(field: ClientSuggestionField, text: string,
     .abortSignal(signal)
   if (error) throw new Error(error.message)
   return (data ?? []).map(toClientRow)
-}
-
-const CLIENT_ORDERS_LIMIT = 10
-
-// A client's most recent orders of one garment, newest first. `garmentType` is
-// the garment_type_enum value ("kameez_shalwar", "waistcoat", "pant", ...).
-export async function fetchClientOrders(clientNo: string, garmentType: string): Promise<ClientOrderSummary[]> {
-  const supabase = createClient()
-  const { data, error } = await supabase
-    .from("garment_orders")
-    .select(
-      "order_id, book_date, delivery_date, quantity, tailoring_amount, cloth_amount, shilling_amt, others_amt, total_amt, advance_amt, balance_amt, clients!inner(client_no)"
-    )
-    .eq("clients.client_no", clientNo)
-    .eq("garment_type", garmentType)
-    .order("created_at", { ascending: false })
-    .order("order_id", { ascending: false })
-    .limit(CLIENT_ORDERS_LIMIT)
-  if (error) throw new Error(error.message)
-  return (data ?? []).map((row) => ({
-    orderId: row.order_id,
-    bookDate: row.book_date,
-    deliveryDate: row.delivery_date,
-    quantity: row.quantity,
-    tailoringAmount: Number(row.tailoring_amount),
-    clothAmount: Number(row.cloth_amount),
-    shillingAmt: Number(row.shilling_amt),
-    othersAmt: Number(row.others_amt),
-    totalAmt: Number(row.total_amt),
-    advanceAmt: Number(row.advance_amt),
-    balanceAmt: Number(row.balance_amt),
-  }))
 }
 
 // Advisory duplicate check for the Add Client modal -- OR's whichever fields
