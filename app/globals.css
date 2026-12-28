@@ -208,7 +208,8 @@
    One 3.6s timeline shared by every part, so the percentages below line up:
    0-20 left lapel sewn, 20-27 hop across, 27-47 right lapel sewn, 47-58 the needle
    dives into place, 57-76 the thread runs through its eye, hold, 93-100 fade.
-   Without the animations every part rests in its finished state. */
+   Without the animations every part rests in its finished state.
+   BRAND_LOADER_COMPLETE_MS (lib/constants/ui.ts) follows this timing. */
 .sewing-logo { --sew: 3.6s linear infinite; }
 .sew-reveal, .sew-thread, .thread-pull { stroke-dasharray: 1; }
 /* The offset-distance stops are where each lapel ends along this route. */

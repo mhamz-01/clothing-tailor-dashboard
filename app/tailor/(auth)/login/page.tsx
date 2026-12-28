@@ -1,13 +1,15 @@
 "use client"
 
-import { Suspense, useState } from "react"
+import { Suspense, useEffect, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
+import { BrandLoader } from "@/components/brand-loader"
 import { ChangePasswordModal } from "@/components/tailor-auth/change-password-modal"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Eye, EyeOff, Loader2, Lock, User } from "lucide-react"
 import Image from "next/image"
+import { BRAND_LOADER_COMPLETE_MS } from "@/lib/constants/ui"
 
 // Shown after the inactivity sign-out (/tailor/login?expired=1).
 function ExpiredNotice() {
@@ -19,6 +21,23 @@ function ExpiredNotice() {
   )
 }
 
+// Played once after signing in: the whole logo animation, then on to the categories.
+// Leaves while the finished logo is up. If the next page is not ready by then, the
+// animation just carries on as a normal loader.
+function WelcomeIntro() {
+  const router = useRouter()
+
+  useEffect(() => {
+    router.prefetch("/tailor/categories")
+    const isReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    // replace: Back must not return here, since the ?expired address signs out.
+    const timer = window.setTimeout(() => router.replace("/tailor/categories"), isReducedMotion ? 0 : BRAND_LOADER_COMPLETE_MS)
+    return () => window.clearTimeout(timer)
+  }, [router])
+
+  return <BrandLoader label="Welcome" />
+}
+
 export default function TailorLoginPage() {
   const router = useRouter()
   const [username, setUsername] = useState("")
@@ -26,6 +45,7 @@ export default function TailorLoginPage() {
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [isIntroPlaying, setIsIntroPlaying] = useState(false)
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false)
 
   async function handleSubmit(e: React.FormEvent) {
@@ -47,9 +67,12 @@ export default function TailorLoginPage() {
       return
     }
 
-    // replace: Back must not return here, since the ?expired address signs out.
-    router.replace("/tailor/categories")
+    // Signing back in after the inactivity sign-out goes straight to work.
+    if (new URLSearchParams(window.location.search).has("expired")) router.replace("/tailor/categories")
+    else setIsIntroPlaying(true)
   }
+
+  if (isIntroPlaying) return <WelcomeIntro />
 
   return (
     <div className="grid min-h-dvh grid-cols-1 bg-[#F6F4EF] lg:grid-cols-2">
