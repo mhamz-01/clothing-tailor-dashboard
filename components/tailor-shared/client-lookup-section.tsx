@@ -4,14 +4,14 @@ import { useState, type KeyboardEvent } from "react"
 import { AddClientModal } from "@/components/tailor-shared/add-client-modal"
 import { ClientNoInput } from "@/components/tailor-shared/client-no-input"
 import { ClientSuggestionList } from "@/components/tailor-shared/client-suggestion-list"
-import { LastOrderDropdown } from "@/components/tailor-shared/last-order-dropdown"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useClientSuggestions } from "@/hooks/shared/use-client-suggestions"
 import { FIELD_CLASS } from "@/lib/constants/tailor-form"
 import { cn } from "@/lib/utils"
+import { formatDueDate } from "@/lib/utils/date"
 import type { ClientRow, ClientSuggestionField } from "@/types/garment-order"
-import type { HistoryGarmentType, OrderHistoryActions } from "@/types/order-history"
+import type { HistoryGarmentType } from "@/types/order-history"
 
 interface ClientNoValidation {
   status: "idle" | "checking" | "ok" | "invalid_format" | "existing"
@@ -47,7 +47,6 @@ interface ClientLookupSectionProps {
   onClientDeleted: (clientNo: string) => void
   // Passed through to the Add Client modal (clients.order_type of a new client).
   orderType?: HistoryGarmentType
-  orderHistory: OrderHistoryActions
 }
 
 function SearchIcon() {
@@ -101,7 +100,6 @@ export function ClientLookupSection({
   onSelectExistingClient,
   onClientDeleted,
   orderType,
-  orderHistory,
 }: ClientLookupSectionProps) {
   const [isAddClientOpen, setIsAddClientOpen] = useState(false)
   const suggestions = useClientSuggestions()
@@ -268,12 +266,11 @@ export function ClientLookupSection({
 
         {/* Fills the strip's last free cell, under P-Bal. */}
         <Label className={rowLabel}>Last Order</Label>
-        <LastOrderDropdown
-          clientNo={clientNo}
-          garmentType={orderType ?? "kameez_shalwar"}
-          lastOrderDate={lastOrderDate}
-          recordNo={recordNo}
-          actions={orderHistory}
+        <Input
+          readOnly
+          tabIndex={-1}
+          value={formatDueDate(lastOrderDate || null)}
+          aria-label="Last order date"
           className={cn(field, "bg-[#F1EEE6] tabular-nums text-[#444C60]")}
         />
       </div>

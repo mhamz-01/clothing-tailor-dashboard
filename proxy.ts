@@ -1,8 +1,8 @@
 import { jwtVerify } from "jose"
 import { NextResponse, type NextRequest } from "next/server"
+import { TAILOR_COOKIE_NAME, verifyTailorToken } from "@/lib/auth/tailor"
 
 const SECRET = new TextEncoder().encode(process.env.JWT_SECRET!)
-const TAILOR_SECRET = new TextEncoder().encode(process.env.TAILOR_JWT_SECRET!)
 
 // Admin/superadmin session guard — unrelated to the tailor-customer module below.
 async function handleAdminAuth(request: NextRequest) {
@@ -33,27 +33,20 @@ async function handleAdminAuth(request: NextRequest) {
 // (tailor_token) and secret (TAILOR_JWT_SECRET), fully independent from the
 // admin/superadmin auth above.
 async function handleTailorAuth(request: NextRequest) {
-  const token = request.cookies.get("tailor_token")?.value
-  const isLoginPage = request.nextUrl.pathname === "/tailor/login"
+  const { pathname, searchParams } = request.nextUrl
+  const isLoginPage = pathname === "/tailor/login"
 
-  if (isLoginPage) {
-    if (token) {
-      try {
-        await jwtVerify(token, TAILOR_SECRET)
-        return NextResponse.redirect(new URL("/tailor/categories", request.url))
-      } catch {}
-    }
-    return NextResponse.next()
+  // Signed out for inactivity (see lib/api/tailor-session.ts): end the session here
+  // rather than bouncing a cookie with a minute left on it back into the module.
+  if (isLoginPage && searchParams.has("expired")) {
+    const response = NextResponse.next()
+    response.cookies.delete(TAILOR_COOKIE_NAME)
+    return response
   }
 
-  if (!token) return NextResponse.redirect(new URL("/tailor/login", request.url))
-
-  try {
-    await jwtVerify(token, TAILOR_SECRET)
-    return NextResponse.next()
-  } catch {
-    return NextResponse.redirect(new URL("/tailor/login", request.url))
-  }
+  const isSignedIn = (await verifyTailorToken(request.cookies.get(TAILOR_COOKIE_NAME)?.value)) !== null
+  if (isLoginPage) return isSignedIn ? NextResponse.redirect(new URL("/tailor/categories", request.url)) : NextResponse.next()
+  return isSignedIn ? NextResponse.next() : NextResponse.redirect(new URL("/tailor/login", request.url))
 }
 
 export async function proxy(request: NextRequest) {

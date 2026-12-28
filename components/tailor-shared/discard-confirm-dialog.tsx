@@ -63,7 +63,7 @@ interface DiscardConfirmDialogProps {
   onConfirm: () => void
 }
 
-// Confirmation for the order sheets' Clear and Exit buttons and Last Order picks.
+// Confirmation for the order sheets' Clear and Exit buttons and History steps.
 export function DiscardConfirmDialog({ prompt, onCancel, onConfirm }: DiscardConfirmDialogProps) {
   const unsaved = prompt?.unsaved ?? false
   const text = TEXT[prompt?.action ?? "clear"][unsaved ? "unsaved" : "clean"]

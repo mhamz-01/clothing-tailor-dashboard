@@ -19,8 +19,8 @@ export const MEASUREMENTS: MeasurementDefinition[] = [
   { key: "lambai", ur: "لمبائی" },
   { key: "chaati", ur: "چھاتی" },
   { key: "bazu", ur: "بازو" },
-  { key: "collarM", ur: "کالر" },
   { key: "teera", ur: "تیرہ" },
+  { key: "collarM", ur: "کالر" },
   { key: "kamar", ur: "کمر" },
   { key: "daman", ur: "دامن" },
   { key: "shalwarLambai", ur: "شلوار لمبائی" },
@@ -45,6 +45,8 @@ export const STYLE_FLAGS: CheckDefinition<StyleFlagKey>[] = [
   { key: "noLbl", label: "No Lbl" },
   { key: "twoJeb", label: "2 Jeb" },
   { key: "noJeb", label: "No Jeb" },
+  { key: "fancyButton", label: "Fancy Button" },
+  { key: "shoulderDown", label: "Shoulder Down" },
 ]
 
 export const PART_DESIGNS: PartDesignDefinition[] = [
@@ -75,6 +77,8 @@ export const STYLE_FLAG_DB_CODES: Record<BasicCheckKey | StyleFlagKey, string> =
   twoJeb: "2_jeb",
   noJeb: "no_jeb",
   fiveBtn: "5_btn",
+  fancyButton: "fancy_button",
+  shoulderDown: "shoulder_down",
   isLargeButtons: "large_buttons",
   shalwarZip: "shalwar_zip",
 }

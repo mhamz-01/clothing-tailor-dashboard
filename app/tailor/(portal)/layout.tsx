@@ -3,6 +3,7 @@
 import type { ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { LogOut } from "lucide-react"
+import { signOut } from "@/lib/api/tailor-session"
 
 // QueryClientProvider lives up in app/tailor/layout.tsx instead -- it needs
 // to cover orders/shalwar-kameez too, which is a sibling of this (portal)
@@ -11,7 +12,7 @@ export default function TailorPortalLayout({ children }: { children: ReactNode }
   const router = useRouter()
 
   async function handleLogout() {
-    await fetch("/api/auth/tailor-logout", { method: "POST" })
+    await signOut()
     router.push("/tailor/login")
   }
 

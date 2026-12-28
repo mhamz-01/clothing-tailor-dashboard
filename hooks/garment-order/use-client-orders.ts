@@ -18,7 +18,7 @@ function clientOrdersOptions(clientNo: string, garmentType: HistoryGarmentType) 
   })
 }
 
-// Past orders behind the Last Order dropdown and the measurement history icon. Suspends while
+// Past orders behind the title bar's History strip and the measurement history icon. Suspends while
 // loading and throws on failure - render inside <Suspense> + an error boundary.
 export function useClientOrders(clientNo: string, garmentType: HistoryGarmentType) {
   return useSuspenseQuery(clientOrdersOptions(clientNo, garmentType)).data

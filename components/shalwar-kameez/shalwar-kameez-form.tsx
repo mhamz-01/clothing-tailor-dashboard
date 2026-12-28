@@ -8,6 +8,7 @@ import { MeasurementsPanel } from "@/components/shalwar-kameez/measurements-pane
 import { OrderSummaryPanel } from "@/components/shalwar-kameez/order-summary-panel"
 import { PartDesignTable } from "@/components/tailor-shared/part-design-table"
 import { DiscardConfirmDialog, type DiscardPrompt } from "@/components/tailor-shared/discard-confirm-dialog"
+import { OrderHistoryNavigator } from "@/components/tailor-shared/order-history-navigator"
 import { PreviousMeasurementsPanel } from "@/components/tailor-shared/previous-measurements-panel"
 import { PrintSaveDialog } from "@/components/tailor-shared/print-save-dialog"
 import { ReceiptPreviewDialog } from "@/components/tailor-shared/receipt-preview-dialog"
@@ -62,14 +63,20 @@ export function ShalwarKameezForm() {
         className={`relative flex flex-none origin-center flex-col overflow-hidden bg-[#EDE9DF] shadow-[0_6px_34px_rgba(0,0,0,0.45)]`}
       >
         {/* Title bar */}
-        <div className="anim-fade-down flex h-8 flex-none items-center gap-2.5 border-b border-[#0F1626] bg-[#1F2A44] px-3 text-white">
+        {/* z-30: the History details list paints over the client strip (z-20). */}
+        <div className="anim-fade-down relative z-30 flex h-8 flex-none items-center gap-2.5 border-b border-[#0F1626] bg-[#1F2A44] px-3 text-white">
           <span className="font-[family-name:var(--font-naskh)] text-[14px] font-bold" dir="rtl">
             شلوار قمیض
           </span>
           <span className="h-3.5 w-px bg-[#C3CADB]" />
           <span className="text-[12px] font-bold tracking-[0.06em] text-[#C3CADB] uppercase">Measurement &amp; Order Sheet</span>
-          <span className="ml-auto text-[12px] font-bold text-[#C3CADB]">
-            Record No. <b className="tabular-nums text-white">{state.recordNo || "—"}</b>
+          <div className="ml-auto">
+            <OrderHistoryNavigator history={form.measurementHistory} recordNo={Number(state.recordNo) || null} actions={form.orderHistory} />
+          </div>
+          <span className="h-3.5 w-px bg-[#C3CADB]" />
+          <span className="text-[12px] font-bold text-[#C3CADB]">
+            Record No. {/* Min width, so History stays put as the number changes. */}
+            <b className="inline-block min-w-10 text-right tabular-nums text-white">{state.recordNo || "—"}</b>
           </span>
         </div>
 
@@ -95,7 +102,6 @@ export function ShalwarKameezForm() {
             onAddClient={form.handleAddClient}
             onSelectExistingClient={form.handleSelectExistingClient}
             onClientDeleted={form.handleClientDeleted}
-            orderHistory={form.orderHistory}
           />
 
           <div className="grid min-h-0 flex-1 grid-cols-[228px_1fr_420px] gap-2">

@@ -45,6 +45,8 @@ function styleValuesFromOrder(data: LatestClientOrder): ShalwarKameezStyleValues
       twoJeb: flagCodes.has(STYLE_FLAG_DB_CODES.twoJeb),
       noJeb: flagCodes.has(STYLE_FLAG_DB_CODES.noJeb),
       fiveBtn: flagCodes.has(STYLE_FLAG_DB_CODES.fiveBtn),
+      fancyButton: flagCodes.has(STYLE_FLAG_DB_CODES.fancyButton),
+      shoulderDown: flagCodes.has(STYLE_FLAG_DB_CODES.shoulderDown),
     },
     partDesigns: PART_DESIGNS.map((definition) => {
       const match = partByType.get(PART_TYPE_DB_CODES[definition.key])

@@ -245,6 +245,12 @@ namespace, different auth system, different session cookie, own
   requests redirect to `/tailor/login`. (Note the trailing slash in the
   `startsWith` check — needed so `/tailors/*`, the existing admin "manage
   tailors" feature, doesn't get caught by this branch.)
+- **Inactivity sign-out (45 min)** — `components/tailor-auth/tailor-session-guard.tsx`,
+  mounted by `app/tailor/layout.tsx` on every signed-in page, signs out after 45 minutes
+  without mouse, keyboard or touch, with a notice in the last minute. Activity is shared
+  between tabs. The cookie itself lasts 47 minutes and is renewed at most once a minute
+  while the tailor works (`api/auth/tailor-session`), so a closed browser expires too.
+  Limits: `lib/constants/tailor-session.ts`.
 - **No signup flow.** `tailor_credentials` rows are inserted manually via the
   Supabase table editor. Run `npm run hash-password -- <plaintext>` to get a
   bcrypt hash for the `password_hash` column.

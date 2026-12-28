@@ -10,7 +10,7 @@ export type HistoryOrder =
   | { kind: "kameez_shalwar"; summary: ClientOrderSummary; order: LatestClientOrder }
   | { kind: GarmentKey; summary: ClientOrderSummary; order: GarmentOrderRecord }
 
-// What the Last Order dropdown needs from the form it sits on.
+// What the History strip needs from the form it sits on.
 export interface OrderHistoryActions {
   // Puts a past order on the sheet, replacing what is there. `latestBookDate` is
   // the client's newest order's Book Date (what the Last Order field keeps showing).

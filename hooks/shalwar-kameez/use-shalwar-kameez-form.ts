@@ -63,7 +63,17 @@ function createInitialState(): ShalwarKameezFormState {
     extraNo2: "",
     note: "",
     basicChecks: { isLargeButtons: false, shalwarZip: false },
-    styleFlags: { kafDboty: false, btnDboty: false, noLbl: false, kajPatti: false, twoJeb: false, noJeb: false, fiveBtn: false },
+    styleFlags: {
+      kafDboty: false,
+      btnDboty: false,
+      noLbl: false,
+      kajPatti: false,
+      twoJeb: false,
+      noJeb: false,
+      fiveBtn: false,
+      fancyButton: false,
+      shoulderDown: false,
+    },
     partDesigns: PART_DESIGNS.map((definition) => ({ ...definition, size1: "", size2: "", designNo: "" })),
     radios: { pocket: "", bain: "", collar: "", daman: "", button: "" },
     bainSize: "",
@@ -936,7 +946,7 @@ export function useShalwarKameezForm() {
     printReceiptHtml(receiptHtml).catch((error) => flashStatus(`Not printed. ${errorMessage(error)}`, "error"))
     setReceiptPreviewOpen(false)
   }
-  // Last Order pick: shows a past order on the sheet exactly as it was saved,
+  // History step: shows a past order on the sheet exactly as it was saved,
   // dates and amounts included.
   async function handleOpenOrder(entry: HistoryOrder, latestBookDate: string) {
     if (entry.kind !== "kameez_shalwar") return
@@ -970,8 +980,8 @@ export function useShalwarKameezForm() {
       },
       savedTailoring: { amount: summary.tailoringAmount, quantity: summary.quantity },
       openedOrder: { recordNo: order.recordNo, bookDate: summary.bookDate, deliveryDate: summary.deliveryDate, advanceEdited: false },
-      statusMsg: `Record ${order.recordNo} loaded.`,
-      statusKind: "success",
+      // No toast: it would cover the History strip, which already names the order.
+      statusMsg: "",
     })
 
     claimSheet(clientNo)
@@ -1023,7 +1033,7 @@ export function useShalwarKameezForm() {
   // rather than mirrored into state. The selected Button Type's price lives
   // in Others Amt instead (see the render-time adjustment above). Shilling
   // Amt is a plain tailor-entered field.
-  // A past order opened from Last Order keeps the amount it was saved with until
+  // A past order opened from History keeps the amount it was saved with until
   // its quantity is changed.
   const tailoringAmount =
     state.savedTailoring?.quantity === quantity

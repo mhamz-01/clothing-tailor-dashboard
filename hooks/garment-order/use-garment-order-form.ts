@@ -48,7 +48,7 @@ interface FormState {
   recordNo: string
   // The saved record currently on screen (what Delete removes), or null.
   loadedOrderId: number | null
-  // Old order opened from Last Order or by Record No.; Save files it as a new one.
+  // Old order opened from History or by Record No.; Save files it as a new one.
   openedOrder: OpenedOrder | null
   // Order picked from the measurement history icon, shown beside the live measurements.
   previousOrder: GarmentOrderRecord | null
@@ -422,7 +422,6 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
     update(withRecord, { baseline: true })
     savedSnapshotRef.current = snapshotEditableState(withRecord(state))
     lookup.registerClient(record.clientNo, record.clientName)
-    status.flash(`Record ${record.orderId} loaded.`, "success")
   }
 
   // Opens the saved order whose Record No. is typed in the strip.
@@ -436,6 +435,7 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
       if (!record) return status.flash(`No ${def.titleEn} record ${orderId} found.`, "error")
       // A searched record isn't necessarily the client's latest one.
       await showRecord(record, "")
+      status.flash(`Record ${record.orderId} loaded.`, "success")
     } catch (error) {
       status.flash(errorMessage(error), "error")
     }
@@ -445,6 +445,8 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
     if (entry.kind === "kameez_shalwar") return
     try {
       await showRecord(entry.order, latestBookDate)
+      // No toast: it would cover the History strip, which already names the order.
+      status.dismiss()
     } catch (error) {
       status.flash(errorMessage(error), "error")
     }

@@ -21,7 +21,7 @@ interface StyleOptionsPanelProps {
   shalwarZipItem: CheckboxItem
 }
 
-const CHECKBOX_COLUMNS = 4
+const CHECKBOX_COLUMNS = 5
 
 // The middle column of the form: independent style flags, then the four
 // single-select option groups, each its own bordered row. Bain/Gala and

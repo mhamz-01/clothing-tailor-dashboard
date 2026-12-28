@@ -144,6 +144,8 @@ export function buildShalwarKameezSheetHtml(values: ShalwarKameezValues, header:
     shalwarZip: shalwarZipDesignItem,
     bazu: bazuItem,
     daman: damanItem,
+    fancyButton: values.styleFlags.fancyButton,
+    shoulderDown: values.styleFlags.shoulderDown,
     noLbl: values.styleFlags.noLbl,
     twoJeb: values.styleFlags.twoJeb,
     note: values.note,

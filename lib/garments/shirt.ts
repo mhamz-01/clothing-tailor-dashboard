@@ -16,8 +16,8 @@ export const shirt: GarmentDefinition = {
     { column: "lambai", ur: "لمبائی" },
     { column: "chaati", ur: "چھاتی" },
     { column: "bazu", ur: "بازو" },
-    { column: "collar", ur: "کالر" },
     { column: "teera", ur: "تیرہ" },
+    { column: "collar", ur: "کالر" },
     { column: "kamar", ur: "کمر" },
     { column: "daman", ur: "دامن" },
   ],
@@ -28,6 +28,8 @@ export const shirt: GarmentDefinition = {
       flags: [
         { value: "kaf_dboty", label: "Kaf Dboty" },
         { value: "large_buttons", label: "Large Buttons" },
+        { value: "fancy_button", label: "Fancy Button" },
+        { value: "shoulder_down", label: "Shoulder Down" },
       ],
     },
     {

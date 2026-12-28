@@ -60,7 +60,7 @@ Why this shape
 |---|---|---|
 | `garment_type_enum` | `pant`, `coat`, `shirt` (`waistcoat` existed) | `garment_orders.garment_type` |
 | `order_type_enum` | `pant`, `coat`, `shirt` | `clients.order_type` records the garment a client was first registered under |
-| `style_flag_code` | `nokdar_tera`, `chak_asten`, `dobat` | shirt-only flags; the other six shirt flags reuse existing codes (`kaf_dboty` = “Kuf Dubble Kaj”, `large_buttons`, `kaj_patti`, `5_btn`, `no_lbl`, `2_jeb`) |
+| `style_flag_code` | `nokdar_tera`, `chak_asten`, `dobat` | shirt-only flags; `fancy_button` and `shoulder_down` (`20261228*`) are shared with Shalwar Kameez; the other six shirt flags reuse existing codes (`kaf_dboty` = “Kuf Dubble Kaj”, `large_buttons`, `kaj_patti`, `5_btn`, `no_lbl`, `2_jeb`) |
 
 ## 3. New enums (migration 2)
 

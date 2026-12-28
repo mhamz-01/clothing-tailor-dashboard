@@ -4,8 +4,8 @@ import type { CheckboxItem } from "@/types/shalwar-kameez"
 interface CheckboxGroupProps {
   items: CheckboxItem[]
   // Omit for a flex-wrap row (e.g. Shirt Options); pass a column count for a
-  // fixed CSS grid (e.g. the 4-column feature-checks block).
-  columns?: 2 | 3 | 4
+  // fixed CSS grid (e.g. the 5-column feature-checks block).
+  columns?: 2 | 3 | 4 | 5
   // Row number this group's first row starts at within the ancestor
   // data-nav-container -- see StyleOptionsPanel, which stacks this group
   // above the Pockets/Bain-Gala/Collar/Daman radio rows in one shared grid
@@ -13,10 +13,11 @@ interface CheckboxGroupProps {
   navRowOffset?: number
 }
 
-const COLUMNS_CLASS: Record<2 | 3 | 4, string> = {
+const COLUMNS_CLASS: Record<2 | 3 | 4 | 5, string> = {
   2: "grid grid-cols-2 gap-x-1 gap-y-1",
   3: "grid grid-cols-3 gap-x-1 gap-y-1",
   4: "grid grid-cols-4 gap-x-1 gap-y-1",
+  5: "grid grid-cols-5 gap-x-1 gap-y-1",
 }
 
 // Reused for every plain checkbox list on the form — same look, different

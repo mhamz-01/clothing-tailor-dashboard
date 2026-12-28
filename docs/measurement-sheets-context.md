@@ -30,7 +30,7 @@ past orders are opened.
 
 - Client No. or phone lookup fills the sheet from the newest record of that garment.
 - Loading any other client blanks the sheet first; only Book Date stays.
-- The Last Order field opens a dropdown of past orders (Part 2).
+- The History button steps through past orders (Part 2).
 - An older order can be opened by typing its Record No., except on Shalwar Kameez,
   where that search is not connected.
 
@@ -45,17 +45,23 @@ past orders are opened.
 
 ### Database
 
-The current code needs the three `20261224...` migrations. The repo does not show
+The current code needs the three `20261224...` migrations, and the two `20261228...` ones
+(run in order, separately) before Fancy Button or Shoulder Down can be saved on Shalwar
+Kameez or Shirt. The repo does not show
 whether they have been run on the live database.
 
 ## Part 2: Opening past orders
 
 Each order is stored with its own measurements, options, designs and amounts.
 
-- The **Last Order** field opens a dropdown of the client's last 20 orders of that
-  garment (dates, quantity, amounts), newest first.
-- Clicking a row shows that whole order on the sheet exactly as it was saved, dates
-  and amounts included. The row on the sheet now is marked.
+- The **History** button in the title bar, beside Record No., slides out a one-line strip with **Previous** (older)
+  and **Forward** (newer). It covers the client's last 20 orders of that garment.
+- Each step shows that whole order on the sheet exactly as it was saved, dates and
+  amounts included. Left/Right arrow keys also step once the strip has focus.
+- **Details** on the strip drops down a list of those orders: dates, quantity, all amounts,
+  balance and which measurements differ from the latest order. Clicking a row opens it.
+- Opening or closing the strip never changes the sheet. It closes when the client changes.
+- The **Last Order** field only shows the date of the newest order.
 - If the sheet holds unsaved data, it warns first; Cancel keeps the data.
 - Saving an opened order never changes it. Save asks "Save this as a new order?" with
   the new Book Date, Record No. and amounts; Print shows the same in its "Print and
@@ -73,7 +79,7 @@ The **history icon** in the measurements heading is separate and never changes t
 
 | Piece | File |
 |---|---|
-| Dropdown | `components/tailor-shared/last-order-dropdown.tsx` |
+| History strip | `components/tailor-shared/order-history-navigator.tsx` |
 | History icon and list | `components/tailor-shared/measurement-history-button.tsx` |
 | Old measurements panel | `components/tailor-shared/previous-measurements-panel.tsx` |
 | Save as new | `components/tailor-shared/save-as-new-dialog.tsx`, `lib/garments/new-order-dates.ts` |
@@ -82,4 +88,5 @@ The **history icon** in the measurements heading is separate and never changes t
 | Loading onto the sheet | `handleOpenOrder` in both form hooks |
 | Shalwar Kameez mapping | `lib/garments/shalwar-kameez-values.ts` |
 
-A comparison window was built first and removed: the shop wanted the dropdown.
+A comparison window and then a Last Order dropdown were built first; both were replaced by
+the History strip because they were inconvenient in the shop.

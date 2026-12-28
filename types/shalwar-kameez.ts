@@ -23,7 +23,7 @@ export interface MeasurementDefinition {
 
 export type BasicCheckKey = "isLargeButtons" | "shalwarZip"
 
-export type StyleFlagKey = "kafDboty" | "btnDboty" | "noLbl" | "kajPatti" | "twoJeb" | "noJeb" | "fiveBtn"
+export type StyleFlagKey = "kafDboty" | "btnDboty" | "noLbl" | "kajPatti" | "twoJeb" | "noJeb" | "fiveBtn" | "fancyButton" | "shoulderDown"
 
 export interface CheckDefinition<K extends string> {
   key: K
@@ -108,9 +108,9 @@ export interface ShalwarKameezFormState {
   collarSize: string
   order: OrderAmounts
   // Tailoring Amt (and the Suit Qty it was for) of a past order opened from
-  // Last Order; null = use the Settings price.
+  // History; null = use the Settings price.
   savedTailoring: { amount: number; quantity: number } | null
-  // Old order opened from Last Order; Save files it as a new one.
+  // Old order opened from History; Save files it as a new one.
   openedOrder: OpenedOrder | null
   // Order picked from the measurement history icon, shown beside the live measurements.
   previousOrder: { clientNo: string; order: LatestClientOrder; bookDate: string } | null

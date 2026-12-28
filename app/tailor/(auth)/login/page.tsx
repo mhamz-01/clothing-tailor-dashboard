@@ -1,13 +1,23 @@
 "use client"
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
+import { Suspense, useState } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { ChangePasswordModal } from "@/components/tailor-auth/change-password-modal"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Eye, EyeOff, Loader2, Lock, User } from "lucide-react"
 import Image from "next/image"
+
+// Shown after the inactivity sign-out (/tailor/login?expired=1).
+function ExpiredNotice() {
+  if (!useSearchParams().has("expired")) return null
+  return (
+    <p role="status" className="mb-5 rounded-md border border-[#E3C894] bg-[#FBF5E8] px-3 py-2 text-xs font-medium text-[#7C5E28]">
+      You were signed out after 45 minutes without activity. Please sign in again.
+    </p>
+  )
+}
 
 export default function TailorLoginPage() {
   const router = useRouter()
@@ -37,7 +47,8 @@ export default function TailorLoginPage() {
       return
     }
 
-    router.push("/tailor/categories")
+    // replace: Back must not return here, since the ?expired address signs out.
+    router.replace("/tailor/categories")
   }
 
   return (
@@ -75,6 +86,10 @@ export default function TailorLoginPage() {
             </p>
             <div className="mt-4 h-[3px] w-10 rounded-full bg-[#B08D57]" />
           </div>
+
+          <Suspense>
+            <ExpiredNotice />
+          </Suspense>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-1.5">

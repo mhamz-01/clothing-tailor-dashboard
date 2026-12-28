@@ -206,6 +206,8 @@ function buildShirtSheetHtml(data: GarmentOrderSheetData): string {
     shalwarZip: null,
     bazu: partItem("bazu", "بازو", " / ", true),
     daman: null,
+    fancyButton: has("fancy_button"),
+    shoulderDown: has("shoulder_down"),
     noLbl: has("no_lbl"),
     twoJeb: has("2_jeb"),
     note: values.note,

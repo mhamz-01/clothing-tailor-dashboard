@@ -46,7 +46,7 @@ import { orderSheetTitle } from "@/lib/utils/print-window"
 // Deliberately dropped versus the previous version, because the reference
 // form has no place for them ("nothing extra" per the brief this replaced):
 // Phone No, Button Type, and every style flag other than Kaj Patti/Kaf
-// Dboty/Shalwar Zip/Large Buttons/5 Btn/No Lbl/2 Jeb (so Btn Dboty and No
+// Dboty/Shalwar Zip/Large Buttons/5 Btn/No Lbl/2 Jeb/Fancy Button/Shoulder Down (so Btn Dboty and No
 // Jeb still never appear on this sheet even when checked -- No Jeb instead
 // silently swaps in Jaib's "no pocket" design image, per the hook that
 // builds this data). If any of those turn out to still be needed, that's a
@@ -138,6 +138,10 @@ export interface OrderSheetData {
   shalwarZip: OrderSheetDesignItem | null
   bazu: OrderSheetDesignItem | null
   daman: OrderSheetDesignItem | null
+  // Each prints its Urdu name as its own plain line under the
+  // measurements table, only when checked.
+  fancyButton: boolean
+  shoulderDown: boolean
   // No Lbl/2 Jeb style flags and the free-text Note -- none of these join
   // the design-area flow (see the file-header comment); they print as
   // stacked lines pinned to the page's bottom-left corner instead.
@@ -193,6 +197,13 @@ function extraMeasurementRow(value1: string, value2: string): string {
   const display1 = value1.trim() ? escapeHtml(value1) : "&nbsp;"
   const display2 = value2.trim() ? escapeHtml(value2) : "&nbsp;"
   return `<tr><td class="mval">${display1}</td><td class="mval">${display2}</td></tr>`
+}
+
+// Checked flags that belong with the measurements: one plain Urdu line each
+// under the table, no borders (same wording as the Waistcoat sheet).
+function measurementFlags(data: Pick<OrderSheetData, "fancyButton" | "shoulderDown">): string {
+  const labels = [data.fancyButton && "فینسی بٹن", data.shoulderDown && "شولڈر ڈاؤن"].filter(Boolean)
+  return labels.map((label) => `<div class="mflag" dir="rtl">${label}</div>`).join("")
 }
 
 // A `size` with " / " in it (Jaib/Kuf/Bazu/Button Patti's size1+size2)
@@ -392,6 +403,7 @@ export function buildOrderSheetHtml(data: OrderSheetData): string {
   .mtable td { border: 1px solid #000; padding: 0.8mm 0.6mm; text-align: center; font-size: 18px; }
   .mtable td.mval { font-weight: bold; width: 42%; }
   .mtable td.mur { font-size: 14px; }
+  .mflag { margin-top: 1.5mm; text-align: center; font-size: 14px; font-weight: bold; }
   .mtable td.mval-half { width: 26%; font-size: 15px; }
 
   /* The gap property here is a floor, not the whole story -- space-between
@@ -670,6 +682,7 @@ export function buildOrderSheetHtml(data: OrderSheetData): string {
             ${extraMeasurementRow(data.extraNo1, data.extraNo2)}
           </tbody>
         </table>
+        ${measurementFlags(data)}
       </div>
 
       <div class="design-area">

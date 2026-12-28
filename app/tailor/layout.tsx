@@ -1,7 +1,9 @@
 "use client"
 
 import type { ReactNode } from "react"
+import { usePathname } from "next/navigation"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { TailorSessionGuard } from "@/components/tailor-auth/tailor-session-guard"
 
 // Lives here (the layout shared by every app/tailor/** route) rather than
 // down in app/tailor/(portal)/layout.tsx -- orders/shalwar-kameez is a
@@ -19,9 +21,12 @@ const queryClient = new QueryClient({
 })
 
 export default function TailorModuleLayout({ children }: { children: ReactNode }) {
+  const isLoginPage = usePathname() === "/tailor/login"
+
   return (
     <QueryClientProvider client={queryClient}>
       <div className="min-h-screen font-[family-name:var(--font-inter)]">{children}</div>
+      {!isLoginPage && <TailorSessionGuard />}
     </QueryClientProvider>
   )
 }

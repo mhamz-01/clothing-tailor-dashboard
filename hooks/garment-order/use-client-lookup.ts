@@ -318,7 +318,7 @@ export function useClientLookup(host: ClientLookupHost) {
     setPendingNav(null)
   }
 
-  // Called after a save, a Record No. search or a Last Order pick: the client is known to exist
+  // Called after a save, a Record No. search or a History step: the client is known to exist
   // and joins the Prev/Next history.
   function registerClient(clientNo: string, clientName: string) {
     const normalized = clientNo.trim().toUpperCase()
