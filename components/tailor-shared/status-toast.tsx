@@ -2,6 +2,7 @@
 
 import { Info, TriangleAlert, X } from "lucide-react"
 import { useEffect, useState } from "react"
+import { LogoThreadIcon } from "@/components/brand-loader"
 import { TOAST_DURATION_MS } from "@/lib/constants/ui"
 import { cn } from "@/lib/utils"
 import type { StatusKind } from "@/types/shalwar-kameez"
@@ -23,19 +24,8 @@ const CARD_STYLES: Record<VisibleKind, string> = {
   error: "bg-[#B3221A]",
 }
 
-// Spinning ring of gold stitches with a needle running round it.
-function StitchLoader() {
-  return (
-    <svg viewBox="0 0 40 40" fill="none" className="status-spin size-10">
-      <circle cx="20" cy="20" r="16" stroke="#F2B63C" strokeOpacity="0.3" strokeWidth="3" />
-      <path d="M20 4a16 16 0 1 1-13.86 8" stroke="#F2B63C" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="5.5 5.2" />
-      <path d="M12.5 3.2 23.5 4.2 12.5 5.6Z" fill="#fff" />
-    </svg>
-  )
-}
-
 function StatusIcon({ kind }: { kind: VisibleKind }) {
-  if (kind === "loading") return <StitchLoader />
+  if (kind === "loading") return <LogoThreadIcon className="size-11" />
   return (
     <span className="status-pop flex size-10 items-center justify-center rounded-full bg-white/20">
       {kind === "success" && (

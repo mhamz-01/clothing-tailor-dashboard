@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
+import { BrandLoader } from "@/components/brand-loader"
 import { Loader2, ShieldCheck, UserX, UserCheck, RefreshCw } from "lucide-react"
 import Image from "next/image"
 import {
@@ -40,11 +41,7 @@ export default function SuperAdminPage() {
   }
 
   if (isCheckingSession) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <Loader2 className="size-6 animate-spin text-slate-400" />
-      </div>
-    )
+    return <BrandLoader tone="light" className="bg-slate-50" />
   }
 
   if (!isAuthenticated) {

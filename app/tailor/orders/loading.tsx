@@ -1,5 +1,5 @@
-import { OrderSheetSkeleton } from "@/components/tailor-shared/skeletons"
+import { BrandLoader } from "@/components/brand-loader"
 
 export default function Loading() {
-  return <OrderSheetSkeleton />
+  return <BrandLoader label="Loading order sheet…" />
 }

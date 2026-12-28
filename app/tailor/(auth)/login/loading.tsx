@@ -1,5 +1,5 @@
-import { LoginSkeleton } from "@/components/tailor-shared/skeletons"
+import { BrandLoader } from "@/components/brand-loader"
 
 export default function Loading() {
-  return <LoginSkeleton />
+  return <BrandLoader />
 }
