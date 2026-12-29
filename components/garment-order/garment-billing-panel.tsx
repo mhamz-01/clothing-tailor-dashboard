@@ -58,11 +58,11 @@ export function GarmentBillingPanel({
 
   return (
     <div
-      className="flex min-h-0 flex-1 gap-2 rounded-lg border border-[#857F70] bg-white p-[9px] shadow-[0_1px_3px_rgba(31,42,68,0.12)]"
+      className="flex shrink-0 gap-2 rounded-lg border border-[#857F70] bg-white p-[9px] shadow-[0_1px_3px_rgba(31,42,68,0.12)]"
       data-nav-container
       onKeyDown={handleGridArrowKeyDown}
     >
-      <div className="flex flex-1 flex-col justify-end gap-1.5">
+      <div className="flex flex-1 flex-col gap-1.5">
         <div className="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1.5">
           <Label className={labelClass}>{quantityLabel}</Label>
           <Input
@@ -70,7 +70,7 @@ export function GarmentBillingPanel({
             value={order.quantity}
             placeholder="1"
             onChange={(e) => onChange("quantity", e.target.value)}
-            className={fieldClass}
+            className={cn(fieldClass, NO_SPINNER_CLASS)}
             data-nav-row={0}
             data-nav-col={AMOUNT_COL}
           />

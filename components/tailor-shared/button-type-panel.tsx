@@ -22,8 +22,8 @@ interface ButtonTypePanelProps {
 // (appearance-none) to match the Claude Design spec pixel-for-pixel.
 export function ButtonTypePanel({ options, navCol, leftFallbackRow, leftFallbackCol }: ButtonTypePanelProps) {
   return (
-    <div className="flex w-[168px] shrink-0 flex-col gap-1 border-l border-[#D9D4C6] pl-2">
-      <div className="mb-0.5 border-b border-[#D9D4C6] pb-1 text-[14px] leading-[18px] font-bold text-[#6F768A]">
+    <div className="flex w-[184px] shrink-0 flex-col gap-2 border-l border-[#D9D4C6] pl-2">
+      <div className="border-b border-[#D9D4C6] pb-1 text-[14px] leading-[18px] font-bold text-[#6F768A]">
         Silai / <span className="font-[family-name:var(--font-naskh)] text-[17px] font-bold">سلائی</span>
       </div>
       {options.map((option, index) => (

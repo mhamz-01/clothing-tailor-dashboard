@@ -49,7 +49,7 @@ const fieldClass = cn(FIELD_CLASS, "h-[22px] text-right tabular-nums")
 export function OrderSummaryPanel({ order, onOrderFieldChange, tailoringAmount, defaultAmounts, total, balance, buttonOptions }: OrderSummaryPanelProps) {
   return (
     <div
-      className="flex min-h-0 flex-1 gap-2 rounded-lg border border-[#857F70] bg-white p-[9px] shadow-[0_1px_3px_rgba(31,42,68,0.12)]"
+      className="flex shrink-0 gap-2 rounded-lg border border-[#857F70] bg-white p-[9px] shadow-[0_1px_3px_rgba(31,42,68,0.12)]"
       data-nav-container
       onKeyDown={handleGridArrowKeyDown}
     >
@@ -60,7 +60,7 @@ export function OrderSummaryPanel({ order, onOrderFieldChange, tailoringAmount, 
             type="number"
             value={order.quantity}
             onChange={(e) => onOrderFieldChange("quantity", e.target.value)}
-            className={fieldClass}
+            className={cn(fieldClass, NO_SPINNER_CLASS)}
             data-nav-row={0}
             data-nav-col={AMOUNT_NAV_COL}
           />

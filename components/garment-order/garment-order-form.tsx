@@ -11,6 +11,8 @@ import { PartDesignTable } from "@/components/tailor-shared/part-design-table"
 import { DiscardConfirmDialog, type DiscardPrompt } from "@/components/tailor-shared/discard-confirm-dialog"
 import { OrderHistoryNavigator } from "@/components/tailor-shared/order-history-navigator"
 import { PreviousMeasurementsPanel } from "@/components/tailor-shared/previous-measurements-panel"
+import { RecordNoBox } from "@/components/tailor-shared/record-no-box"
+import { ORDER_COLUMNS_CLASS, ORDER_LEFT_CLASS, ORDER_RIGHT_CLASS } from "@/components/tailor-shared/strip-controls"
 import { PrintSaveDialog } from "@/components/tailor-shared/print-save-dialog"
 import { ReceiptPreviewDialog } from "@/components/tailor-shared/receipt-preview-dialog"
 import { SaveAsNewDialog } from "@/components/tailor-shared/save-as-new-dialog"
@@ -33,9 +35,9 @@ import type { GarmentDefinition } from "@/types/garment-form"
 const FIVE_BUTTONS_FLAG = "5_btn"
 
 // Order-entry board for one garment of the Waistcoat / Pant / Coat / Shirt
-// family. The layout (client strip | measurements | style options | part
-// designs + billing | action bar) is shared; what each panel shows comes from
-// the GarmentDefinition. All state lives in useGarmentOrderForm.
+// family. The layout is shared: client strip over measurements and style options
+// on the left; Record No., part designs and billing down the right; action bar
+// below. What each panel shows comes from the GarmentDefinition. All state lives in useGarmentOrderForm.
 export function GarmentOrderForm({ definition }: { definition: GarmentDefinition }) {
   const form = useGarmentOrderForm(definition)
   const { state, lookup, status } = form
@@ -86,59 +88,61 @@ export function GarmentOrderForm({ definition }: { definition: GarmentDefinition
         </div>
 
         <div className="anim-stagger flex min-h-0 flex-1 flex-col gap-2 p-2.5">
-          <ClientLookupSection
-            clientNo={state.clientNo}
-            clientNoValidation={lookup.clientNoValidation}
-            bookDate={state.bookDate}
-            lastOrderDate={state.lastOrderDate}
-            recordNo={form.recordNo}
-            pBal={state.pBal}
-            clientName={state.clientName}
-            phoneNo={state.phoneNo}
-            orderType={definition.key}
-            onClientNoChange={(value) => form.setField("clientNo", value)}
-            onBookDateChange={(value) => form.setField("bookDate", value)}
-            onPBalChange={(value) => form.setField("pBal", value)}
-            onClientNameChange={(value) => form.setField("clientName", value)}
-            onPhoneNoChange={(value) => form.setField("phoneNo", value)}
-            onRecordNoChange={form.setRecordNo}
-            onSearchRecord={form.handleSearchRecord}
-            onSearchClientName={lookup.handleSearchClientName}
-            onSearchPhone={lookup.handleSearchPhone}
-            onSearchClientNo={lookup.handleSearchClientNo}
-            onAddClient={lookup.handleAddClient}
-            onSelectExistingClient={lookup.handleSelectExistingClient}
-            onClientDeleted={lookup.handleClientDeleted}
-          />
-
-          <div className={`grid min-h-0 flex-1 gap-2 ${hasPairs ? "grid-cols-[300px_1fr_432px]" : "grid-cols-[228px_1fr_432px]"}`}>
-            <div className="relative grid min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]">
-              <GarmentMeasurementsPanel
-                measurements={definition.measurements}
-                values={state.values.measurements}
-                onChange={form.setMeasurement}
-                note={state.values.note}
-                onNoteChange={form.setNote}
-                history={form.measurementHistory}
+          <div className={ORDER_COLUMNS_CLASS}>
+            <div className={ORDER_LEFT_CLASS}>
+              <ClientLookupSection
+                clientNo={state.clientNo}
+                clientNoValidation={lookup.clientNoValidation}
+                bookDate={state.bookDate}
+                lastOrderDate={state.lastOrderDate}
+                pBal={state.pBal}
+                clientName={state.clientName}
+                phoneNo={state.phoneNo}
+                orderType={definition.key}
+                onClientNoChange={(value) => form.setField("clientNo", value)}
+                onBookDateChange={(value) => form.setField("bookDate", value)}
+                onPBalChange={(value) => form.setField("pBal", value)}
+                onClientNameChange={(value) => form.setField("clientName", value)}
+                onPhoneNoChange={(value) => form.setField("phoneNo", value)}
+                onSearchClientName={lookup.handleSearchClientName}
+                onSearchPhone={lookup.handleSearchPhone}
+                onSearchClientNo={lookup.handleSearchClientNo}
+                onAddClient={lookup.handleAddClient}
+                onSelectExistingClient={lookup.handleSelectExistingClient}
+                onClientDeleted={lookup.handleClientDeleted}
               />
-              {form.previousMeasurements && (
-                <PreviousMeasurementsPanel
-                  key={form.previousMeasurements.recordNo}
-                  previous={form.previousMeasurements}
-                  onClose={form.closePreviousMeasurements}
+
+              <div className={`grid min-h-0 flex-1 gap-2 ${hasPairs ? "grid-cols-[300px_1fr]" : "grid-cols-[228px_1fr]"}`}>
+                <div className="relative grid min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]">
+                  <GarmentMeasurementsPanel
+                    measurements={definition.measurements}
+                    values={state.values.measurements}
+                    onChange={form.setMeasurement}
+                    note={state.values.note}
+                    onNoteChange={form.setNote}
+                    history={form.measurementHistory}
+                  />
+                  {form.previousMeasurements && (
+                    <PreviousMeasurementsPanel
+                      key={form.previousMeasurements.recordNo}
+                      previous={form.previousMeasurements}
+                      onClose={form.closePreviousMeasurements}
+                    />
+                  )}
+                </div>
+
+                <GarmentOptionsPanel
+                  definition={definition}
+                  options={state.values.options}
+                  flags={state.values.flags}
+                  onOptionChange={form.setOption}
+                  onToggleFlag={form.toggleFlag}
                 />
-              )}
+              </div>
             </div>
 
-            <GarmentOptionsPanel
-              definition={definition}
-              options={state.values.options}
-              flags={state.values.flags}
-              onOptionChange={form.setOption}
-              onToggleFlag={form.toggleFlag}
-            />
-
-            <div className="flex min-h-0 flex-col gap-2">
+            <div className={ORDER_RIGHT_CLASS}>
+              <RecordNoBox recordNo={form.recordNo} onSearch={form.handleSearchRecord} onChange={form.setRecordNo} />
               {definition.hasPartDesigns && (
                 <PartDesignTable rows={state.values.parts} onSizeChange={form.updatePart} fiveButtonsItem={fiveButtonsItem} />
               )}

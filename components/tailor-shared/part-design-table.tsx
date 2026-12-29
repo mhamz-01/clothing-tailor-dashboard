@@ -31,9 +31,9 @@ export function PartDesignTable({ rows, onSizeChange, fiveButtonsItem }: PartDes
   const modalRow = modalIndex !== null ? rows[modalIndex] : null
 
   return (
-    <div className="rounded-lg border border-[#857F70] bg-white p-[9px] shadow-[0_1px_3px_rgba(31,42,68,0.12)]">
+    <div className="shrink-0 rounded-lg border border-[#857F70] bg-white p-[9px] shadow-[0_1px_3px_rgba(31,42,68,0.12)]">
       <div
-        className="grid grid-cols-[1fr_1fr_1fr_54px] items-center gap-x-1.5 gap-y-[5px]"
+        className="grid grid-cols-[1fr_1fr_1fr_72px] items-center gap-x-1.5 gap-y-[5px]"
         data-nav-container
         onKeyDown={handleGridArrowKeyDown}
       >
@@ -48,7 +48,7 @@ export function PartDesignTable({ rows, onSizeChange, fiveButtonsItem }: PartDes
               value={designLabel(row.key, row.designNo)}
               onChange={(e) => onSizeChange(index, "designNo", designFromTyped(row.key, e.target.value, row.designNo))}
               placeholder="—"
-              className={cn(FIELD_CLASS, "h-[23px] text-center")}
+              className={cn(FIELD_CLASS, "h-[30px] text-center")}
               data-nav-row={index}
               data-nav-col={0}
             />
@@ -57,7 +57,7 @@ export function PartDesignTable({ rows, onSizeChange, fiveButtonsItem }: PartDes
               value={formatSizeLabel(row.size1)}
               onChange={(e) => onSizeChange(index, "size1", e.target.value)}
               placeholder="—"
-              className={cn(FIELD_CLASS, "h-[23px] text-center")}
+              className={cn(FIELD_CLASS, "h-[30px] text-center")}
               data-nav-row={index}
               data-nav-col={1}
             />
@@ -66,7 +66,7 @@ export function PartDesignTable({ rows, onSizeChange, fiveButtonsItem }: PartDes
               value={formatSizeLabel(row.size2)}
               onChange={(e) => onSizeChange(index, "size2", e.target.value)}
               placeholder="—"
-              className={cn(FIELD_CLASS, "h-[23px] text-center")}
+              className={cn(FIELD_CLASS, "h-[30px] text-center")}
               data-nav-row={index}
               data-nav-col={2}
             />
@@ -74,7 +74,7 @@ export function PartDesignTable({ rows, onSizeChange, fiveButtonsItem }: PartDes
               type="button"
               onClick={() => setModalIndex(index)}
               dir="rtl"
-              className="flex h-[29px] items-center justify-center rounded-[3px] border border-[#1F2A44] bg-white font-[family-name:var(--font-naskh)] text-[18px] font-bold text-[#1B2233]"
+              className="flex h-[30px] items-center justify-center rounded-[3px] border border-[#1F2A44] bg-white font-[family-name:var(--font-naskh)] text-[18px] font-bold whitespace-nowrap text-[#1B2233]"
               data-nav-row={index}
               data-nav-col={3}
             >

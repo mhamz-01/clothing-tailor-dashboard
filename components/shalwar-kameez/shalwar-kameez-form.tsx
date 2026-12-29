@@ -10,6 +10,8 @@ import { PartDesignTable } from "@/components/tailor-shared/part-design-table"
 import { DiscardConfirmDialog, type DiscardPrompt } from "@/components/tailor-shared/discard-confirm-dialog"
 import { OrderHistoryNavigator } from "@/components/tailor-shared/order-history-navigator"
 import { PreviousMeasurementsPanel } from "@/components/tailor-shared/previous-measurements-panel"
+import { RecordNoBox } from "@/components/tailor-shared/record-no-box"
+import { ORDER_COLUMNS_CLASS, ORDER_LEFT_CLASS, ORDER_RIGHT_CLASS } from "@/components/tailor-shared/strip-controls"
 import { PrintSaveDialog } from "@/components/tailor-shared/print-save-dialog"
 import { ReceiptPreviewDialog } from "@/components/tailor-shared/receipt-preview-dialog"
 import { SaveAsNewDialog } from "@/components/tailor-shared/save-as-new-dialog"
@@ -64,65 +66,68 @@ export function ShalwarKameezForm() {
         </div>
 
         <div className="anim-stagger flex min-h-0 flex-1 flex-col gap-2 p-2.5">
-          <ClientLookupSection
-            clientNo={state.clientNo}
-            clientNoValidation={form.clientNoValidation}
-            bookDate={state.bookDate}
-            lastOrderDate={state.lastOrderDate}
-            recordNo={state.recordNo}
-            pBal={state.pBal}
-            clientName={state.clientName}
-            phoneNo={state.phoneNo}
-            onClientNoChange={(value) => form.updateField("clientNo", value)}
-            onBookDateChange={form.updateBookDate}
-            onPBalChange={(value) => form.updateField("pBal", value)}
-            onClientNameChange={(value) => form.updateField("clientName", value)}
-            onPhoneNoChange={(value) => form.updateField("phoneNo", value)}
-            onSearchRecord={form.handleSearchRecord}
-            onSearchClientName={form.handleSearchClientName}
-            onSearchPhone={form.handleSearchPhone}
-            onSearchClientNo={form.handleSearchClientNo}
-            onAddClient={form.handleAddClient}
-            onSelectExistingClient={form.handleSelectExistingClient}
-            onClientDeleted={form.handleClientDeleted}
-          />
-
-          <div className="grid min-h-0 flex-1 grid-cols-[228px_1fr_432px] gap-2">
-            <div className="relative grid min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]">
-              <MeasurementsPanel
-                rows={form.measurementRows}
-                note={state.note}
-                onNoteChange={(value) => form.updateField("note", value)}
-                extraNo1={state.extraNo1}
-                onExtraNo1Change={(value) => form.updateField("extraNo1", value)}
-                extraNo2={state.extraNo2}
-                onExtraNo2Change={(value) => form.updateField("extraNo2", value)}
-                history={form.measurementHistory}
+          <div className={ORDER_COLUMNS_CLASS}>
+            <div className={ORDER_LEFT_CLASS}>
+              <ClientLookupSection
+                clientNo={state.clientNo}
+                clientNoValidation={form.clientNoValidation}
+                bookDate={state.bookDate}
+                lastOrderDate={state.lastOrderDate}
+                pBal={state.pBal}
+                clientName={state.clientName}
+                phoneNo={state.phoneNo}
+                onClientNoChange={(value) => form.updateField("clientNo", value)}
+                onBookDateChange={form.updateBookDate}
+                onPBalChange={(value) => form.updateField("pBal", value)}
+                onClientNameChange={(value) => form.updateField("clientName", value)}
+                onPhoneNoChange={(value) => form.updateField("phoneNo", value)}
+                onSearchClientName={form.handleSearchClientName}
+                onSearchPhone={form.handleSearchPhone}
+                onSearchClientNo={form.handleSearchClientNo}
+                onAddClient={form.handleAddClient}
+                onSelectExistingClient={form.handleSelectExistingClient}
+                onClientDeleted={form.handleClientDeleted}
               />
-              {form.previousMeasurements && (
-                <PreviousMeasurementsPanel
-                  key={form.previousMeasurements.recordNo}
-                  previous={form.previousMeasurements}
-                  onClose={form.closePreviousMeasurements}
+
+              <div className="grid min-h-0 flex-1 grid-cols-[228px_1fr] gap-2">
+                <div className="relative grid min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]">
+                  <MeasurementsPanel
+                    rows={form.measurementRows}
+                    note={state.note}
+                    onNoteChange={(value) => form.updateField("note", value)}
+                    extraNo1={state.extraNo1}
+                    onExtraNo1Change={(value) => form.updateField("extraNo1", value)}
+                    extraNo2={state.extraNo2}
+                    onExtraNo2Change={(value) => form.updateField("extraNo2", value)}
+                    history={form.measurementHistory}
+                  />
+                  {form.previousMeasurements && (
+                    <PreviousMeasurementsPanel
+                      key={form.previousMeasurements.recordNo}
+                      previous={form.previousMeasurements}
+                      onClose={form.closePreviousMeasurements}
+                    />
+                  )}
+                </div>
+
+                <StyleOptionsPanel
+                  styleFlagItems={form.styleFlagItems}
+                  largeButtonsItem={form.largeButtonsItem}
+                  pocketOptions={form.pocketOptions}
+                  bainOptions={form.bainOptions}
+                  collarOptions={form.collarOptions}
+                  damanOptions={form.damanOptions}
+                  bainSize={state.bainSize}
+                  onBainSizeChange={(value) => form.updateField("bainSize", value)}
+                  collarSize={state.collarSize}
+                  onCollarSizeChange={(value) => form.updateField("collarSize", value)}
+                  shalwarZipItem={form.shalwarZipItem}
                 />
-              )}
+              </div>
             </div>
 
-            <StyleOptionsPanel
-              styleFlagItems={form.styleFlagItems}
-              largeButtonsItem={form.largeButtonsItem}
-              pocketOptions={form.pocketOptions}
-              bainOptions={form.bainOptions}
-              collarOptions={form.collarOptions}
-              damanOptions={form.damanOptions}
-              bainSize={state.bainSize}
-              onBainSizeChange={(value) => form.updateField("bainSize", value)}
-              collarSize={state.collarSize}
-              onCollarSizeChange={(value) => form.updateField("collarSize", value)}
-              shalwarZipItem={form.shalwarZipItem}
-            />
-
-            <div className="flex min-h-0 flex-col gap-2">
+            <div className={ORDER_RIGHT_CLASS}>
+              <RecordNoBox recordNo={state.recordNo} onSearch={form.handleSearchRecord} />
               <PartDesignTable rows={state.partDesigns} onSizeChange={form.updatePartDesign} fiveButtonsItem={form.fiveButtonsItem} />
               <OrderSummaryPanel
                 order={state.order}

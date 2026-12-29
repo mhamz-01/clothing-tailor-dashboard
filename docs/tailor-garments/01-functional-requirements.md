@@ -16,10 +16,10 @@ in the approved designs.
 
 ## 2. Common sheet layout
 
-Every sheet is the same fixed 1610×770 board, scaled to fit the window, with:
+Every sheet is the same board (1610×770 at least, scaled and widened to fill the window), with:
 title bar (Urdu name · "<Garment> Measurement & Order Sheet" · Record No.),
-client strip, three columns (measurements · style options · part designs +
-billing), and an action bar.
+client strip over measurements and style options on the left, Record No. box ·
+part designs · billing down the right, and an action bar.
 
 ## 3. Client strip (all garments)
 
