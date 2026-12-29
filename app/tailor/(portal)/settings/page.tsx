@@ -1,10 +1,9 @@
 "use client"
 
-import { ArrowLeft } from "lucide-react"
-import Link from "next/link"
-import { useState } from "react"
+import { useState, type FormEvent, type ReactNode } from "react"
+import { PasswordGate } from "@/components/tailor-auth/password-gate"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { BackButton } from "@/components/tailor-shared/back-button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useGarmentBasePrices, useUpdateGarmentBasePrices } from "@/hooks/garment-order/use-garment-base-prices"
@@ -25,35 +24,92 @@ import type { ButtonTypePriceRow, OrderPricingSettings } from "@/types/garment-o
 // here only apply when one of those boxes is left blank. See order_pricing_settings / button_types.price
 // (20260716020000_add_pricing_settings.sql) and use-shalwar-kameez-form.ts.
 export default function TailorSettingsPage() {
+  return (
+    <PasswordGate title="Settings">
+      <PricingSettings />
+    </PasswordGate>
+  )
+}
+
+function PricingSettings() {
   const buttonPrices = useButtonPrices()
   const pricingSettings = usePricingSettings()
   const garmentPrices = useGarmentBasePrices()
   const isLoading = buttonPrices.isLoading || pricingSettings.isLoading || garmentPrices.isLoading || !pricingSettings.data || !garmentPrices.data
 
+  if (isLoading) return <SettingsSkeleton />
+
+  return <SettingsForm buttonPrices={buttonPrices.pricesByCode} pricingSettings={pricingSettings.data!} garmentPrices={garmentPrices.data!} />
+}
+
+// Everything fits one desktop screen: three cards under a header that holds Back
+// and Save. `pr-28` leaves room for the fixed Logout button until the window is wide enough.
+function SettingsHeader({ children }: { children?: ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-screen max-w-2xl flex-col gap-4 px-4 py-10">
-      <Link href="/tailor/categories" className="flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900">
-        <ArrowLeft className="size-4" />
-        Categories
-      </Link>
-
-      <h1 className="text-2xl font-bold text-slate-900">
+    <header className="flex flex-wrap items-center gap-x-4 gap-y-3 pr-28 min-[1370px]:pr-0">
+      <BackButton href="/tailor/categories" />
+      <h1 className="flex flex-wrap items-baseline gap-x-3 text-xl font-bold text-[#1F2A44]">
         Pricing Settings
-        <span className="mt-1 block font-[family-name:var(--font-urdu)] text-lg font-normal text-slate-600">قیمتوں کی ترتیبات</span>
+        <span dir="rtl" className="font-[family-name:var(--font-naskh)] text-base font-semibold text-[#5B6377]">قیمتوں کی ترتیبات</span>
       </h1>
+      <div className="ml-auto flex items-center gap-3">{children}</div>
+    </header>
+  )
+}
 
-      {isLoading ? (
-        <div className="mt-2 space-y-3" role="status" aria-live="polite" aria-label="Loading settings">
-          {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="rounded-xl border border-[#DDD8CC] bg-white p-4">
-              <div className="sk mb-3 h-4 w-36" />
-              <div className="sk h-10 w-full" />
-            </div>
-          ))}
-        </div>
-      ) : (
-        <SettingsForm buttonPrices={buttonPrices.pricesByCode} pricingSettings={pricingSettings.data!} garmentPrices={garmentPrices.data!} />
-      )}
+const PAGE = "mx-auto flex min-h-dvh max-w-6xl flex-col gap-5 px-4 py-4 sm:px-6"
+const CARDS = "grid items-stretch gap-4 lg:grid-cols-2"
+
+function SettingsSkeleton() {
+  return (
+    <div className={PAGE} role="status" aria-label="Loading settings">
+      <SettingsHeader />
+      <div className={CARDS}>
+        {["h-52", "h-52 lg:row-span-2 lg:h-auto", "h-52"].map((size, i) => (
+          <div key={i} className={cn("sk rounded-xl", size)} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function SettingsCard({ title, hint, className, children }: { title: string; hint: string; className?: string; children: ReactNode }) {
+  return (
+    <section className={cn("rounded-xl border border-[#DDD8CC] bg-white p-5 shadow-sm", className)}>
+      <h2 className="text-base font-bold text-[#1F2A44]">{title}</h2>
+      <p className="mt-0.5 mb-4 text-[13px] text-[#5B6377]">{hint}</p>
+      {children}
+    </section>
+  )
+}
+
+interface NumberFieldProps {
+  id: string
+  label: string
+  value: string
+  onChange: (value: string) => void
+  unit?: string
+  urdu?: boolean
+}
+
+function NumberField({ id, label, value, onChange, unit = "Rs", urdu = false }: NumberFieldProps) {
+  return (
+    <div className="flex flex-col gap-1">
+      <Label htmlFor={id} dir="auto" className={urdu ? "font-[family-name:var(--font-naskh)] text-[15px] font-bold text-[#1F2A44]" : "text-[13px] font-semibold text-[#3D4660]"}>
+        {label}
+      </Label>
+      <div className="relative">
+        <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[13px] text-[#6B7285]">{unit}</span>
+        <Input
+          id={id}
+          type="number"
+          min={0}
+          step="any"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className={cn("h-10 border-[#CFC9BA] bg-white text-right font-semibold tabular-nums", unit.length > 2 ? "pl-14" : "pl-10")}
+        />
+      </div>
     </div>
   )
 }
@@ -91,7 +147,8 @@ function SettingsForm({ buttonPrices, pricingSettings, garmentPrices }: Settings
     return Number.isNaN(parsed) ? 0 : parsed
   }
 
-  async function handleSave() {
+  async function handleSave(event: FormEvent) {
+    event.preventDefault()
     setStatus(null)
     const priceRows: ButtonTypePriceRow[] = BUTTON_TYPE_OPTIONS.map((option) => ({
       code: option.value,
@@ -119,108 +176,58 @@ function SettingsForm({ buttonPrices, pricingSettings, garmentPrices }: Settings
   }
 
   return (
-    <>
-      <Card>
-        <CardHeader>
-          <CardTitle>Shalwar Kameez Order Defaults</CardTitle>
-          <CardDescription>
-            Tailoring Amt fills in automatically on the order form as (Base Tailoring Amt + selected Button Type&apos;s price) ×
-            Suit Qty — the tailor can&apos;t edit it per order there. Cloth, Shilling and Others Amt are entered on the order form — see the defaults below.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-3">
-          <div className="grid grid-cols-2 items-center gap-2">
-            <Label>Base Tailoring Amt</Label>
-            <Input type="number" value={baseTailoringAmount} onChange={(e) => setBaseTailoringAmount(e.target.value)} />
-          </div>
-          <div className="grid grid-cols-2 items-center gap-2">
-            <Label>Delivery Turnaround (days)</Label>
-            <Input type="number" value={deliveryTurnaroundDays} onChange={(e) => setDeliveryTurnaroundDays(e.target.value)} />
-          </div>
-          <p className="text-xs text-slate-500">
-            Delivery Date defaults to Book Date + this many days, but the tailor can still change it for a specific order on the
-            order sheet.
-          </p>
-        </CardContent>
-      </Card>
+    <form onSubmit={handleSave} className={PAGE}>
+      <SettingsHeader>
+        {status && (
+          <span role="status" className={cn("text-sm font-semibold", status.kind === "success" ? "text-emerald-700" : "text-red-600")}>
+            {status.message}
+          </span>
+        )}
+        <Button type="submit" disabled={isSaving} className="h-10 bg-[#1F2A44] px-5 text-sm font-bold text-white hover:bg-[#2A3A5E]">
+          {isSaving ? "Saving…" : "Save Settings"}
+        </Button>
+      </SettingsHeader>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Waistcoat, Pant, Coat &amp; Shirt Tailoring Amt</CardTitle>
-          <CardDescription>
-            Tailoring Amt on each of these order forms defaults to the amount below × Quantity. The tailor can still type a
-            different amount on a specific order. Delivery turnaround and the default amounts further down apply to these
-            garments too.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid grid-cols-2 gap-x-4 gap-y-3">
-          {GARMENT_KEYS.map((garment) => (
-            <div key={garment} className="flex flex-col gap-1">
-              <Label className="text-xs font-medium text-slate-500">{GARMENTS[garment].titleEn}</Label>
-              <Input
-                type="number"
+      <div className={CARDS}>
+        <SettingsCard title="Tailoring Amt" hint="Price for one piece, multiplied by the quantity on the order.">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+            <NumberField id="base-shalwar-kameez" label="Shalwar Kameez" value={baseTailoringAmount} onChange={setBaseTailoringAmount} />
+            {GARMENT_KEYS.map((garment) => (
+              <NumberField
+                key={garment}
+                id={`base-${garment}`}
+                label={GARMENTS[garment].titleEn}
                 value={garmentBase[garment] ?? ""}
-                onChange={(e) => setGarmentBase((prev) => ({ ...prev, [garment]: e.target.value }))}
+                onChange={(value) => setGarmentBase((prev) => ({ ...prev, [garment]: value }))}
               />
-            </div>
-          ))}
-        </CardContent>
-      </Card>
+            ))}
+          </div>
+        </SettingsCard>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Default Amounts</CardTitle>
-          <CardDescription>
-            Used when the matching box on the order form is left empty. Anything the tailor types there (even 0) overrides
-            the default for that order. Leave at 0 for no default.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-3">
-          <div className="grid grid-cols-2 items-center gap-2">
-            <Label>Cloth Amount</Label>
-            <Input type="number" value={defaultClothAmount} onChange={(e) => setDefaultClothAmount(e.target.value)} />
-          </div>
-          <div className="grid grid-cols-2 items-center gap-2">
-            <Label>Shiling Amt</Label>
-            <Input type="number" value={defaultShillingAmount} onChange={(e) => setDefaultShillingAmount(e.target.value)} />
-          </div>
-          <div className="grid grid-cols-2 items-center gap-2">
-            <Label>Others Amt</Label>
-            <Input type="number" value={defaultOthersAmount} onChange={(e) => setDefaultOthersAmount(e.target.value)} />
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Silai / سلائی Prices</CardTitle>
-          <CardDescription>Added on top of Base Tailoring Amt once a silai is picked on the order form.</CardDescription>
-        </CardHeader>
-        <CardContent className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
-          {BUTTON_TYPE_OPTIONS.map((option) => (
-            <div key={option.value} className="flex flex-col gap-1">
-              <Label dir="auto" className="font-[family-name:var(--font-naskh)] text-sm font-bold text-slate-700">
-                {option.label}
-              </Label>
-              <Input
-                type="number"
+        <SettingsCard title="Silai / سلائی Prices" hint="Each silai picked on an order adds its price to Others Amt." className="lg:row-span-2">
+          <div dir="rtl" className="grid grid-cols-2 gap-x-4 gap-y-4 lg:gap-y-9">
+            {BUTTON_TYPE_OPTIONS.map((option) => (
+              <NumberField
+                key={option.value}
+                id={`silai-${option.value}`}
+                label={option.label}
                 value={prices[option.value] ?? ""}
-                onChange={(e) => setPrices((prev) => ({ ...prev, [option.value]: e.target.value }))}
+                onChange={(value) => setPrices((prev) => ({ ...prev, [option.value]: value }))}
+                urdu
               />
-            </div>
-          ))}
-        </CardContent>
-      </Card>
+            ))}
+          </div>
+        </SettingsCard>
 
-      {status && (
-        <span className={cn("text-sm font-semibold", status.kind === "success" ? "text-emerald-600" : "text-red-600")}>
-          {status.message}
-        </span>
-      )}
-
-      <Button type="button" onClick={handleSave} disabled={isSaving} className="w-fit">
-        {isSaving ? "Saving…" : "Save Settings"}
-      </Button>
-    </>
+        <SettingsCard title="Order Defaults" hint="Used when the box on an order is left empty. Delivery counts from Book Date.">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+            <NumberField id="delivery-days" label="Delivery Time" unit="Days" value={deliveryTurnaroundDays} onChange={setDeliveryTurnaroundDays} />
+            <NumberField id="default-cloth" label="Cloth Amount" value={defaultClothAmount} onChange={setDefaultClothAmount} />
+            <NumberField id="default-shilling" label="Shiling Amt" value={defaultShillingAmount} onChange={setDefaultShillingAmount} />
+            <NumberField id="default-others" label="Others Amt" value={defaultOthersAmount} onChange={setDefaultOthersAmount} />
+          </div>
+        </SettingsCard>
+      </div>
+    </form>
   )
 }

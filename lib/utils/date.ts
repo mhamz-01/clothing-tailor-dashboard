@@ -23,6 +23,17 @@ export function todayDateInputValue(): string {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
   }
   
+  // Whole calendar days between two "YYYY-MM-DD" dates, in words: "3 weeks ago".
+  export function timeAgo(value: string, today: string): string {
+    const days = Math.round((Date.parse(today) - Date.parse(value.slice(0, 10))) / 86_400_000)
+    if (days <= 0) return "today"
+    if (days === 1) return "yesterday"
+    if (days < 14) return `${days} days ago`
+    if (days < 60) return `${Math.floor(days / 7)} weeks ago`
+    if (days < 730) return `${Math.round(days / 30.44)} months ago`
+    return `${Math.round(days / 365.25)} years ago`
+  }
+
   export function formatDueDate(value: string | null): string {
     if (!value) return "—"
     const [datePart] = value.split("T")

@@ -3,6 +3,7 @@
 import { useState, type KeyboardEvent } from "react"
 import { AddClientModal } from "@/components/tailor-shared/add-client-modal"
 import { ClientNoInput } from "@/components/tailor-shared/client-no-input"
+import { ClientStripNote } from "@/components/tailor-shared/client-strip-note"
 import { ClientSuggestionList } from "@/components/tailor-shared/client-suggestion-list"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -51,7 +52,7 @@ interface ClientLookupSectionProps {
 
 function SearchIcon() {
   return (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#333" strokeWidth="1.4">
+    <svg width="17" height="17" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5">
       <circle cx="5" cy="5" r="3.3" />
       <line x1="7.6" y1="7.6" x2="10.5" y2="10.5" />
     </svg>
@@ -60,11 +61,16 @@ function SearchIcon() {
 
 const rowLabel = "text-[18px] font-bold whitespace-nowrap text-[#2A3550]"
 const field = cn(FIELD_CLASS, "h-9 w-full text-[18px]")
+// As tall as the field beside it; the thick navy border and tint set it apart
+// from the grey-bordered inputs, so it reads as a button.
+const stripBtn =
+  "flex h-9 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[5px] border-2 border-[#1F2A44] bg-[#E8EDF7] text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white focus-visible:ring-[3px] focus-visible:ring-[#1F2A44]/30 focus-visible:outline-none"
 
 // "Client strip" — the identity grid a tailor fills or searches by. Mirrors
 // the Claude Design spec (Shalwar Kameez Dashboard.dc.html): a 6-track
-// auto/1fr/auto/1fr/auto/1fr grid, with Client Name's and Phone No.'s input
-// wrappers spanning 3 tracks so they get the room a name/phone number needs.
+// auto/1fr/auto/1fr/auto/1fr grid, with Client Name and Phone No. as wide as the
+// Client No. field above them (client request: any wider was far too long), and
+// P-Bal and Last Order beside them under Book Date.
 // The Shirt Options column (Nokdar Tera / Chalk Asten / Kuf Dbl Kaj) from the
 // spec was dropped per client request.
 const VALIDATION_TONE: Record<ClientNoValidation["status"], string> = {
@@ -165,14 +171,14 @@ export function ClientLookupSection({
               value={clientNo}
               onChange={onClientNoChange}
               invalid={clientNoValidation.status === "invalid_format"}
-              className="h-8"
+              className="h-9"
               inputClassName="text-[16px]"
               onEnter={onSearchClientNo}
             />
             <button
               type="button"
               onClick={() => setIsAddClientOpen(true)}
-              className="h-8 shrink-0 rounded-[3px] border border-[#1F2A44] bg-white px-2.5 text-[16px] font-bold whitespace-nowrap hover:bg-[#1F2A44] hover:text-white"
+              className={cn(stripBtn, "w-auto px-3 text-[16px] font-bold whitespace-nowrap")}
             >
               Add
             </button>
@@ -205,14 +211,14 @@ export function ClientLookupSection({
             type="button"
             onClick={onSearchRecord}
             aria-label="Search record"
-            className="flex h-6 w-[26px] shrink-0 items-center justify-center rounded-[3px] border border-[#6A6F7E] bg-white hover:border-[#1F2A44]"
+            className={stripBtn}
           >
             <SearchIcon />
           </button>
         </div>
 
         <Label className={rowLabel}>Client Name</Label>
-        <div className="relative col-span-3 flex gap-1" onKeyDownCapture={(e) => handleSuggestionKeys(e, "clientName")}>
+        <div className="relative flex gap-1" onKeyDownCapture={(e) => handleSuggestionKeys(e, "clientName")}>
           <Input
             value={clientName}
             onChange={(e) => {
@@ -229,7 +235,7 @@ export function ClientLookupSection({
             type="button"
             onClick={onSearchClientName}
             aria-label="Search client name"
-            className="flex h-6 w-[26px] shrink-0 items-center justify-center rounded-[3px] border border-[#6A6F7E] bg-white hover:border-[#1F2A44]"
+            className={stripBtn}
           >
             <SearchIcon />
           </button>
@@ -238,8 +244,8 @@ export function ClientLookupSection({
         <Label className={rowLabel}>P-Bal</Label>
         <Input type="number" value={pBal} onChange={(e) => onPBalChange(e.target.value)} className={cn(field, "text-right tabular-nums")} />
 
-        <Label className={rowLabel}>Phone No.</Label>
-        <div className="relative col-span-3 flex gap-1" onKeyDownCapture={(e) => handleSuggestionKeys(e, "phoneNo")}>
+        <Label className={cn(rowLabel, "col-start-1")}>Phone No.</Label>
+        <div className="relative flex gap-1" onKeyDownCapture={(e) => handleSuggestionKeys(e, "phoneNo")}>
           <Input
             type="tel"
             value={phoneNo}
@@ -257,14 +263,13 @@ export function ClientLookupSection({
             type="button"
             onClick={onSearchPhone}
             aria-label="Search phone"
-            className="flex h-6 w-[26px] shrink-0 items-center justify-center rounded-[3px] border border-[#6A6F7E] bg-white hover:border-[#1F2A44]"
+            className={stripBtn}
           >
             <SearchIcon />
           </button>
           {renderSuggestions("phoneNo")}
         </div>
 
-        {/* Fills the strip's last free cell, under P-Bal. */}
         <Label className={rowLabel}>Last Order</Label>
         <Input
           readOnly
@@ -273,6 +278,11 @@ export function ClientLookupSection({
           aria-label="Last order date"
           className={cn(field, "bg-[#F1EEE6] tabular-nums text-[#444C60]")}
         />
+
+        {/* The free corner under Record No. */}
+        <div className="col-span-2 col-start-5 row-span-2 row-start-2 h-full min-w-0">
+          <ClientStripNote clientName={clientName} lastOrderDate={lastOrderDate} />
+        </div>
       </div>
 
       <AddClientModal

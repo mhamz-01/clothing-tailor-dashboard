@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useState } from "react"
 import { ActionBar } from "@/components/tailor-shared/action-bar"
 import { ClientLookupSection } from "@/components/tailor-shared/client-lookup-section"
 import { ClientMatchPickerModal } from "@/components/tailor-shared/client-match-picker-modal"
@@ -25,42 +25,25 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { useFitBoard } from "@/hooks/shared/use-fit-board"
 import { useShalwarKameezForm } from "@/hooks/shalwar-kameez/use-shalwar-kameez-form"
-
-const BOARD_WIDTH = 1610
-const BOARD_HEIGHT = 770
 
 // Order-entry form for the Shalwar Kameez category, rebuilt to match the
 // Claude Design spec (project "Shalwar Kameez Measurement Dashboard",
-// file "Shalwar Kameez Dashboard.dc.html") pixel-for-pixel: a fixed
-// 1360x764 board, uniformly scaled to fit the viewport (never reflows,
-// never overflows — small screens just see a smaller board, same
-// proportions) on a full-viewport #DDD8CC backdrop. All state lives in
+// file "Shalwar Kameez Dashboard.dc.html"): a board that is scaled to the
+// viewport and always covers all of it (see useFitBoard). All state lives in
 // use-shalwar-kameez-form; this component only lays the panels out.
 export function ShalwarKameezForm() {
   const form = useShalwarKameezForm()
   const { state } = form
   const [discardPrompt, setDiscardPrompt] = useState<DiscardPrompt | null>(null)
-  const boardRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    function fit() {
-      const el = boardRef.current
-      if (!el) return
-      const scale = Math.min(window.innerWidth / BOARD_WIDTH, window.innerHeight / BOARD_HEIGHT)
-      el.style.transform = `scale(${scale})`
-    }
-    fit()
-    window.addEventListener("resize", fit)
-    return () => window.removeEventListener("resize", fit)
-  }, [])
+  const { screenRef, boardRef } = useFitBoard()
 
   return (
-    <div className="flex h-screen w-screen items-center justify-center overflow-clip bg-[#0F1626]">
+    <div ref={screenRef} className="h-dvh w-full overflow-clip bg-[#EDE9DF]">
       <div
         ref={boardRef}
-        style={{ width: BOARD_WIDTH, height: BOARD_HEIGHT }}
-        className={`relative flex flex-none origin-center flex-col overflow-hidden bg-[#EDE9DF] shadow-[0_6px_34px_rgba(0,0,0,0.45)]`}
+        className="relative flex h-[770px] w-[1610px] origin-top-left flex-col overflow-hidden bg-[#EDE9DF]"
       >
         {/* Title bar */}
         {/* z-30: the History details list paints over the client strip (z-20). */}
@@ -170,7 +153,7 @@ export function ShalwarKameezForm() {
       {/* Rendered outside the scaled board on purpose -- the board is
           CSS-transform-scaled to fit the viewport, so anything nested
           inside it shrinks along with it on any screen smaller than
-          1610x770 (i.e. almost every real screen). Kept at native size here
+          the board's 1610x770 minimum (i.e. almost every real screen). Kept at native size here
           so it stays legible regardless of how small the board itself gets
           scaled down to. */}
       <StatusToast statusMsg={state.statusMsg} statusKind={state.statusKind} onDismiss={form.dismissStatus} />

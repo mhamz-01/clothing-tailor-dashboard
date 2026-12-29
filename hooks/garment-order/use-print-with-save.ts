@@ -33,8 +33,8 @@ export interface PrintWithSaveHost {
   flash: (message: string, kind?: StatusKind) => void
 }
 
-// Print button flow shared by all five order sheets: asks what to print and, when
-// the order isn't saved yet, whether to save it too.
+// Print button flow shared by all five order sheets: asks what to print and,
+// for an unsaved order, whether to save it too.
 export function usePrintWithSave(host: PrintWithSaveHost) {
   const [open, setOpen] = useState(false)
   // Whether the order was already saved when the dialog opened.

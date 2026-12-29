@@ -58,6 +58,17 @@ export function LogoThreadIcon({ className }: { className?: string }) {
   )
 }
 
+// The logo standing still, for use as a quiet mark.
+export function LogoMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="20 0 545 560" fill="none" aria-hidden className={className}>
+      <path d={LAPELS.join("")} fill="currentColor" />
+      <path d={NEEDLE} fill="currentColor" fillRule="evenodd" />
+      <path d={THREAD} stroke="#C8A96A" strokeWidth="10" />
+    </svg>
+  )
+}
+
 interface BrandLoaderProps {
   label?: string
   // dark: navy page. light: sits on whatever light page it is placed in.

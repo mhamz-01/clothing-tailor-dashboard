@@ -227,6 +227,10 @@ namespace, different auth system, different session cookie, own
   (`receipt-preview-dialog.tsx`) before printing an A5 receipt HTML
   string (`lib/utils/receipt.ts`). "Delete" and "Search by record no." are
   UI-present but not wired up yet.
+- **`components/tailor-auth/password-gate.tsx`** — asks for the login password
+  again on every visit to `/tailor/settings`, checked by
+  `app/api/auth/tailor-verify-password/route.ts`. It guards the screen only: the
+  pricing tables themselves are written with the anon key.
 - **`components/tailor-auth/change-password-modal.tsx`** +
   **`hooks/tailor-auth/use-change-password.ts`** — self-service password
   change, posting to `app/api/auth/tailor-change-password/route.ts` (verifies

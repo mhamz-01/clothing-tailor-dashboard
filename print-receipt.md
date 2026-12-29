@@ -34,9 +34,9 @@ changes if that ever needs to become fully silent.
 | `components/shalwar-kameez/action-bar.tsx` | Unchanged — already had the "Print Receipt" button calling `onPrintReceipt`, which now does something instead of a stub. |
 
 **Also printed from the Print button:** its dialog (`print-save-dialog.tsx`,
-`hooks/garment-order/use-print-with-save.ts`) offers the order sheet, the
-receipt or both. "Both" is one two-page job built by
-`buildSheetWithReceiptHtml` in `lib/utils/receipt.ts`.
+`hooks/garment-order/use-print-with-save.ts`) offers "Order
+sheet", "Receipt" or "Both". Both prints the sheet and receipt as one two-page
+job built by `buildSheetWithReceiptHtml` in `lib/utils/receipt.ts`.
 
 ## Why a popup window, not printing the current page
 

@@ -68,7 +68,7 @@ function resolveAssetUrl(path: string): string {
 export const RECEIPT_WIDTH_MM = 148
 export const RECEIPT_HEIGHT_MM = 210
 
-// Every class is prefixed `rc-` because "Both" puts these styles in the same
+// Every class is prefixed `rc-` because printing both puts these styles in the same
 // document as the order sheet's (see buildSheetWithReceiptHtml).
 const RECEIPT_CSS = `
   /* Black and white only: greys print as dots on a mono printer. Browsers drop

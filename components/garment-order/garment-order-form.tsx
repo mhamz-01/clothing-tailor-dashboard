@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useState } from "react"
 import { GarmentBillingPanel } from "@/components/garment-order/garment-billing-panel"
 import { GarmentMeasurementsPanel } from "@/components/garment-order/garment-measurements-panel"
 import { GarmentOptionsPanel } from "@/components/garment-order/garment-options-panel"
@@ -27,12 +27,8 @@ import {
 } from "@/components/ui/alert-dialog"
 import { withRetiredChoice } from "@/lib/constants/shalwar-kameez"
 import { useGarmentOrderForm } from "@/hooks/garment-order/use-garment-order-form"
+import { useFitBoard } from "@/hooks/shared/use-fit-board"
 import type { GarmentDefinition } from "@/types/garment-form"
-
-// Same fixed-size, scale-to-fit board as the Shalwar Kameez form, so all five
-// order sheets look and behave alike.
-const BOARD_WIDTH = 1610
-const BOARD_HEIGHT = 770
 
 const FIVE_BUTTONS_FLAG = "5_btn"
 
@@ -44,19 +40,8 @@ export function GarmentOrderForm({ definition }: { definition: GarmentDefinition
   const form = useGarmentOrderForm(definition)
   const { state, lookup, status } = form
   const [discardPrompt, setDiscardPrompt] = useState<DiscardPrompt | null>(null)
-  const boardRef = useRef<HTMLDivElement>(null)
+  const { screenRef, boardRef } = useFitBoard()
   const hasPairs = definition.measurements.some((m) => m.secondColumn)
-
-  useEffect(() => {
-    function fit() {
-      const el = boardRef.current
-      if (!el) return
-      el.style.transform = `scale(${Math.min(window.innerWidth / BOARD_WIDTH, window.innerHeight / BOARD_HEIGHT)})`
-    }
-    fit()
-    window.addEventListener("resize", fit)
-    return () => window.removeEventListener("resize", fit)
-  }, [])
 
   const { buttonType } = definition
   const buttonOptions =
@@ -76,11 +61,10 @@ export function GarmentOrderForm({ definition }: { definition: GarmentDefinition
   }
 
   return (
-    <div className="flex h-screen w-screen items-center justify-center overflow-clip bg-[#0F1626]">
+    <div ref={screenRef} className="h-dvh w-full overflow-clip bg-[#EDE9DF]">
       <div
         ref={boardRef}
-        style={{ width: BOARD_WIDTH, height: BOARD_HEIGHT }}
-        className={`relative flex flex-none origin-center flex-col overflow-hidden bg-[#EDE9DF] shadow-[0_6px_34px_rgba(0,0,0,0.45)]`}
+        className="relative flex h-[770px] w-[1610px] origin-top-left flex-col overflow-hidden bg-[#EDE9DF]"
       >
         {/* z-30: the History details list paints over the client strip (z-20). */}
         <div className="anim-fade-down relative z-30 flex h-8 flex-none items-center gap-2.5 border-b border-[#0F1626] bg-[#1F2A44] px-3 text-white">
