@@ -69,9 +69,10 @@ export interface GarmentDefinition {
   sections: OptionSection[]
   // Bazu / Kuf / Button Patti / Jaib design rows (Shirt only).
   hasPartDesigns: boolean
-  // Single-select list shown beside the amounts; the picked choice's
-  // button_types.price is added to Others Amt (Shirt only).
-  buttonType?: { column: string; choices: OptionChoice[] }
+  // Pick-any list shown beside the amounts, saved to the array column; every
+  // picked choice's button_types.price is added to Others Amt (Shirt only).
+  // `retired` choices are listed only on an older order that was saved with one.
+  buttonType?: { column: string; choices: OptionChoice[]; retired: OptionChoice[] }
 }
 
 // ---- Form values ----------------------------------------------------------
@@ -79,10 +80,12 @@ export interface GarmentDefinition {
 export interface GarmentFormValues {
   // keyed by measurement column / secondColumn
   measurements: Record<string, string>
-  // keyed by radio column, designNo column and buttonType column; "" = none
+  // keyed by radio column and designNo column; "" = none
   options: Record<string, string>
   // checked flag codes, across all of the garment's flags sections
   flags: string[]
+  // picked buttonType choices
+  buttonTypes: string[]
   parts: PartDesignRowState[]
   note: string
 }
@@ -105,7 +108,7 @@ export interface GarmentBilling {
   tailoringAmount: number
   clothAmount: number
   shillingAmt: number
-  // Typed/default Others plus any button-type price.
+  // Typed/default Others plus the picked button types' prices.
   othersAmt: number
   buttonPrice: number
   advance: number

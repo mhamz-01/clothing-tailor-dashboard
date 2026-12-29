@@ -12,7 +12,7 @@ const PART_COLUMNS = "part_type, size1, size2, design_no"
 // Each garment's 1:1 details row, embedded through its foreign key so the list
 // and every order's measurements arrive in one request.
 const DETAILS: Record<HistoryGarmentType, string> = {
-  kameez_shalwar: `details:shalwar_kameez_details!inner(*, pocket_type:pocket_types(code), bain_gala_type:bain_gala_types(code), collar_type:collar_types(code), daman_type:daman_types(code), button_type:button_types(code), flags:order_style_flags(flag:style_flag_catalog(code)), parts:order_part_designs(${PART_COLUMNS}))`,
+  kameez_shalwar: `details:shalwar_kameez_details!inner(*, pocket_type:pocket_types(code), bain_gala_type:bain_gala_types(code), collar_type:collar_types(code), daman_type:daman_types(code), flags:order_style_flags(flag:style_flag_catalog(code)), parts:order_part_designs(${PART_COLUMNS}))`,
   waistcoat: "details:waistcoat_details!inner(*)",
   pant: "details:pant_details!inner(*)",
   coat: "details:coat_details!inner(*)",
@@ -64,7 +64,7 @@ interface ShalwarKameezDetailsRow {
   bain_gala_type: Coded
   collar_type: Coded
   daman_type: Coded
-  button_type: Coded
+  button_types: string[] | null
   flags: { flag: Coded }[]
 }
 
@@ -117,7 +117,7 @@ function toShalwarKameezOrder(row: OrderRow): LatestClientOrder {
     bainGalaTypeCode: d.bain_gala_type?.code ?? null,
     collarTypeCode: d.collar_type?.code ?? null,
     damanTypeCode: d.daman_type?.code ?? null,
-    buttonTypeCode: d.button_type?.code ?? null,
+    buttonTypeCodes: d.button_types ?? [],
     bainSize: d.bain_size,
     collarSize: d.collar_size,
     extraNo1: d.extra_no1,

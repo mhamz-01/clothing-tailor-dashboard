@@ -1,3 +1,4 @@
+import { PART_DESIGN_IMAGES } from "@/lib/constants/shalwar-kameez"
 import { orderSheetTitle } from "@/lib/utils/print-window"
 // A5-portrait order sheet for the Shalwar Kameez form's "Print" button --
 // started from a specific reference design (a traditional paper tailor-shop
@@ -45,7 +46,7 @@ import { orderSheetTitle } from "@/lib/utils/print-window"
 //
 // Deliberately dropped versus the previous version, because the reference
 // form has no place for them ("nothing extra" per the brief this replaced):
-// Phone No, Button Type, and every style flag other than Kaj Patti/Kaf
+// Phone No and every style flag other than Kaj Patti/Kaf
 // Dboty/Shalwar Zip/Large Buttons/5 Btn/No Lbl/2 Jeb/Fancy Button/Shoulder Down (so Btn Dboty and No
 // Jeb still never appear on this sheet even when checked -- No Jeb instead
 // silently swaps in Jaib's "no pocket" design image, per the hook that
@@ -58,14 +59,16 @@ import { orderSheetTitle } from "@/lib/utils/print-window"
 // stacked lines pinned to the page's own bottom-left corner (.note-pin),
 // mirroring how Delivery Date is pinned bottom-right (.delivery-pin) --
 // same reasoning: keeping them out of the design-area flow means they add
-// no flow height that could tip the sheet onto a second printed page. When
-// present, No Lbl and/or 2 Jeb print first (one line each, in that order),
+// no flow height that could tip the sheet onto a second printed page. No Lbl
+// has since become a small cross above the Jaib picture, and is only a text line
+// here when there is no pocket picture to mark. When present, No Lbl and/or
+// 2 Jeb print first (one line each, in that order),
 // then the Note text below them, all in that one bottom-left spot -- never
 // three separate places on the page.
 //
 // Same standalone-document architecture as lib/utils/receipt.ts, and for
 // the same reason: @page can't be scoped by a CSS class, so this sheet's
-// @page rule would collide with the receipt's 80mm one (and vice versa) if
+// @page rule would collide with the receipt's own (and vice versa) if
 // either lived in the app's own stylesheet. Each print flow gets its own
 // isolated document instead. Page size stays fixed at A5 (148mm x 210mm) --
 // every element below is sized to fit that without overflowing, not to
@@ -137,6 +140,8 @@ export interface OrderSheetData {
   kafDboty: boolean
   shalwarZip: OrderSheetDesignItem | null
   bazu: OrderSheetDesignItem | null
+  // Picked button types (silai), printed as text below Bazu.
+  silai: string[]
   daman: OrderSheetDesignItem | null
   // Each prints its Urdu name as its own plain line under the
   // measurements table, only when checked.
@@ -271,6 +276,8 @@ function designItem(
     belowNoteClass?: string
     aboveSizeNote?: string
     aboveSizeNoteClass?: string
+    // Trusted markup positioned against the image box (Jaib's No Lbl cross).
+    imageOverlay?: string
   } = {}
 ): string {
   // A `belowNote` is allowed to render even with no item at all -- Kaf
@@ -296,7 +303,7 @@ function designItem(
   const imageClass = ["ditem-image", sizeModifierClass, opts.imagePosClass].filter(Boolean).join(" ")
   const imageBlock =
     item && item.imageSrc
-      ? `<div class="${imageClass}"><img src="${resolveAssetUrl(item.imageSrc)}" alt="${escapeHtml(item.label ?? "")}" /></div>`
+      ? `<div class="${imageClass}"><img src="${resolveAssetUrl(item.imageSrc)}" alt="${escapeHtml(item.label ?? "")}" />${opts.imageOverlay ?? ""}</div>`
       : ""
   // `!== undefined` rather than a truthy check -- callers that want a
   // fixed-height reservation for this note regardless of whether it has
@@ -332,14 +339,37 @@ function designItem(
   return `<div class="ditem">${sizeBlock}${imageBlock}${belowNoteBlock}</div>`
 }
 
+// Picked silai (button types) in the empty space between Bazu and Delivery
+// Date (client request). One per line up to three, then two columns; the type
+// shrinks with the count so all eight still fit.
+function silaiBlock(labels: string[]): string {
+  if (!labels.length) return ""
+  const size = labels.length <= 2 ? "large" : labels.length === 3 ? "medium" : labels.length === 4 ? "columns" : "columns dense"
+  const rows = labels.length > 3 ? ` style="grid-template-rows: repeat(${Math.ceil(labels.length / 2)}, auto)"` : ""
+  return `<div class="silai-pin ${size}" dir="rtl"${rows}>${labels.map((label) => `<div dir="auto">${escapeHtml(label)}</div>`).join("")}</div>`
+}
+
+// No Lbl prints as a small cross above the top-left corner of the Jaib picture
+// (client request). An inline SVG rather than a CSS background, which browsers
+// leave out of print by default.
+const NO_LBL_CROSS = `<svg class="no-lbl-cross" viewBox="0 0 10 10" aria-label="No Lbl"><path d="M1 1 L9 9 M9 1 L1 9" /></svg>`
+
+// Design 9 is the crossed-out "no pocket" picture, also used for No Jeb.
+const NO_POCKET_IMAGE = PART_DESIGN_IMAGES.jaib.find((image) => image.value === "9")?.src
+
+// Without a pocket picture to mark, No Lbl falls back to text in .note-pin.
+function hasPocketPicture(jaib: OrderSheetDesignItem | null): boolean {
+  return Boolean(jaib?.imageSrc) && jaib?.imageSrc !== NO_POCKET_IMAGE
+}
+
 // No Lbl/2 Jeb (each one checkbox-driven, so at most one line apiece) then
 // the free-text Note (which can itself span multiple lines) -- stacked in
 // that order inside .note-pin. Empty string (not even an empty .note-pin
 // div) when none of the three are present, same as every other optional
 // block on this sheet.
-function notePinBlock(data: Pick<OrderSheetData, "noLbl" | "twoJeb" | "note">): string {
+function notePinBlock(data: Pick<OrderSheetData, "noLbl" | "twoJeb" | "note" | "jaib">): string {
   const lines: string[] = []
-  if (data.noLbl) lines.push("No Lbl")
+  if (data.noLbl && !hasPocketPicture(data.jaib)) lines.push("No Lbl")
   if (data.twoJeb) lines.push("2 Jeb")
   if (data.note.trim()) lines.push(data.note.trim())
   if (!lines.length) return ""
@@ -541,6 +571,11 @@ export function buildOrderSheetHtml(data: OrderSheetData): string {
   /* Nudges just Jaib's image -- its stacked size numbers (a sibling) are
      untouched. */
   .pos-jaib-img { position: relative; top: 0mm; left: 0mm; }
+  /* No Lbl cross, just above the pocket's top-left corner, clear of the
+     picture itself (client request). top/left are
+     measured from the corner of Jaib's 22mm image box. */
+  .no-lbl-cross { position: absolute; top: -4.2mm; left: 2.2mm; width: 3.2mm; height: 3.2mm; overflow: visible; }
+  .no-lbl-cross path { stroke: #000; stroke-width: 2.4; stroke-linecap: round; fill: none; }
   /* Nudges just Jaib's stacked size numbers -- its image (a sibling) is
      untouched. Left-aligned (rather than the shared .ditem centered
      default) so size1/size2 share a left edge instead of each centering on
@@ -640,6 +675,14 @@ export function buildOrderSheetHtml(data: OrderSheetData): string {
      page's own 2.5mm padding inset so it never prints past the border/A5
      edge. */
   .delivery-pin { position: absolute; right: 4.5mm; bottom: 8.5mm;  font-size: 16px; font-weight: bold; text-align: right; }
+  /* Silai names, pinned like .delivery-pin so they never add flow height.
+     The box is the space right of Daman, below Bazu and above Delivery Date.
+     Naskh rather than the sheet's Nastaliq: it stays readable at this size. */
+  .silai-pin { position: absolute; right: 4.5mm; bottom: 16.5mm; width: 66mm; height: 18mm; display: grid; align-content: center; justify-items: center; font-family: "Noto Naskh Arabic", "Segoe UI", Tahoma, Arial, sans-serif; font-weight: bold; white-space: nowrap; }
+  .silai-pin.large { font-size: 22px; line-height: 32px; }
+  .silai-pin.medium { font-size: 17px; line-height: 23px; }
+  .silai-pin.columns { right: 3.8mm; grid-auto-flow: column; column-gap: 2mm; justify-content: start; justify-items: start; font-size: 14px; line-height: 26px; }
+  .silai-pin.dense { line-height: 17px; }
   /* No Lbl/2 Jeb + the free-text Note pin to the page's own bottom-left
      corner, mirroring .delivery-pin's bottom-right pin above -- same
      reasoning: kept out of the design-area's flow entirely (position:
@@ -720,6 +763,7 @@ export function buildOrderSheetHtml(data: OrderSheetData): string {
             large: true,
             imagePosClass: "pos-jaib-img",
             sizePosClass: "pos-jaib-size",
+            imageOverlay: data.noLbl && hasPocketPicture(data.jaib) ? NO_LBL_CROSS : undefined,
           })}</div>
         </div>
 
@@ -756,6 +800,8 @@ export function buildOrderSheetHtml(data: OrderSheetData): string {
     </div>
 
     ${notePinBlock(data)}
+
+    ${silaiBlock(data.silai)}
 
     <div class="delivery-pin">D. Date:       <span class="delivery-value">${escapeHtml(data.deliveryDate)}</span></div>
 

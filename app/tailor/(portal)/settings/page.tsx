@@ -193,13 +193,15 @@ function SettingsForm({ buttonPrices, pricingSettings, garmentPrices }: Settings
 
       <Card>
         <CardHeader>
-          <CardTitle>Button Type Prices</CardTitle>
-          <CardDescription>Added on top of Base Tailoring Amt once a button type is picked on the order form.</CardDescription>
+          <CardTitle>Silai / سلائی Prices</CardTitle>
+          <CardDescription>Added on top of Base Tailoring Amt once a silai is picked on the order form.</CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
           {BUTTON_TYPE_OPTIONS.map((option) => (
             <div key={option.value} className="flex flex-col gap-1">
-              <Label className="text-xs font-medium text-slate-500">{option.label}</Label>
+              <Label dir="auto" className="font-[family-name:var(--font-naskh)] text-sm font-bold text-slate-700">
+                {option.label}
+              </Label>
               <Input
                 type="number"
                 value={prices[option.value] ?? ""}

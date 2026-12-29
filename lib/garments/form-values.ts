@@ -28,12 +28,12 @@ export function createInitialValues(def: GarmentDefinition): GarmentFormValues {
     options[section.column] = section.defaultValue
     if (section.designNo) options[section.designNo.column] = ""
   }
-  if (def.buttonType) options[def.buttonType.column] = ""
 
   return {
     measurements: Object.fromEntries(measurementColumns(def).map((column) => [column, ""])),
     options,
     flags: [],
+    buttonTypes: [],
     parts: def.hasPartDesigns ? PART_DESIGNS.map((part) => ({ ...part, size1: "", size2: "", designNo: "" })) : [],
     note: "",
   }
@@ -61,7 +61,7 @@ export function serializeDetails(def: GarmentDefinition, values: GarmentFormValu
     }
   }
   for (const column of flagColumns(def)) details[column] = values.flags
-  if (def.buttonType) details[def.buttonType.column] = values.options[def.buttonType.column] || null
+  if (def.buttonType) details[def.buttonType.column] = values.buttonTypes
 
   return details
 }
@@ -79,6 +79,14 @@ export function serializePartDesigns(values: GarmentFormValues): PartDesignInput
 
 function optionToInput(value: unknown, fallback: string): string {
   return value === null || value === undefined ? fallback : String(value)
+}
+
+function stringArray(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []
+}
+
+export function buttonTypesFromDetails(def: GarmentDefinition, details: Record<string, unknown>): string[] {
+  return def.buttonType ? stringArray(details[def.buttonType.column]) : []
 }
 
 // Rebuilds form values from a saved order's details (prefill for a returning
@@ -101,12 +109,9 @@ export function valuesFromRecord(
     options[section.column] = optionToInput(details[section.column], section.defaultValue)
     if (section.designNo) options[section.designNo.column] = optionToInput(details[section.designNo.column], "")
   }
-  if (def.buttonType) options[def.buttonType.column] = optionToInput(details[def.buttonType.column], "")
 
-  const flags = flagColumns(def).flatMap((column) => {
-    const stored = details[column]
-    return Array.isArray(stored) ? stored.filter((item): item is string => typeof item === "string") : []
-  })
+  const flags = flagColumns(def).flatMap((column) => stringArray(details[column]))
+  const buttonTypes = buttonTypesFromDetails(def, details)
 
   const partByType = new Map(partDesigns.map((part) => [part.partType, part]))
   const parts = base.parts.map((row) => {
@@ -119,5 +124,5 @@ export function valuesFromRecord(
     }
   })
 
-  return { measurements, options, flags, parts, note: typeof details.note === "string" ? details.note : "" }
+  return { measurements, options, flags, buttonTypes, parts, note: typeof details.note === "string" ? details.note : "" }
 }

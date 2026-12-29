@@ -112,8 +112,8 @@ starts empty and the tailor fills it; an unanswered row is saved as empty (null)
 | **Save** | Requires Client No (valid), Client Name, Phone No; pricing settings must have loaded. Writes the client (created, or name/phone refreshed) + the order + its details in **one transaction**. On success the sheet shows the new Record No., the client joins Prev/Next history, and Delete becomes available. Save always creates a **new record** (it never edits an old one). |
 | **Clear** | Resets the sheet to defaults and refreshes the Record No. preview. Prev/Next history is kept. |
 | **Prev / Next** | Steps back/forward through clients loaded **this session** (browser-history style), loading each one's latest order. If the sheet has unsaved edits a "Discard unsaved changes?" dialog appears. |
-| **Print** | Opens an A5 order sheet (logo, client block, measurements, selected options, part designs, note, amounts) in a print popup. |
-| **Print Receipt** | Shows an 80 mm receipt preview (with garment name and quantity label), then prints on confirm. Pant's receipt omits Others Amt. |
+| **Print** | Asks what to print: order sheet, receipt or both (one two-page job), and whether to save an unsaved order too. The order sheet is A5 (logo, client block, measurements, selected options, part designs, note, amounts) in a print popup. |
+| **Print Receipt** | Shows an A5 receipt preview (with garment name and quantity label), then prints on confirm. Pant's receipt omits Others Amt. |
 | **Delete** | Enabled only while a saved record is on screen (just saved, or opened by Record No./client load). Asks for confirmation, deletes that order and its details, clears the sheet. |
 | **Exit** | Back to categories. |
 

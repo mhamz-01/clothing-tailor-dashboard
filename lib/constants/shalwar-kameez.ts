@@ -338,7 +338,22 @@ export const DAMAN_OPTIONS: RadioOptionDefinition[] = [
   { value: "none", label: "None" },
 ]
 
+// Client's handwritten list (2026-12-29), in that order. Codes are button_type_code
+// enum members added by 20261229000000_add_stitch_button_types.sql.
 export const BUTTON_TYPE_OPTIONS: RadioOptionDefinition[] = [
+  { value: "chamak_tar_single", label: "چمک تار سنگل سلائی" },
+  { value: "tanka_pe_tanka", label: "ٹانکہ پہ ٹانکہ" },
+  { value: "chamak_tar_pin", label: "چمک تار پن سلائی" },
+  { value: "chamak_tar_zanjeeri", label: "چمک تار زنجیری سلائی" },
+  { value: "double_zanjeeri", label: "ڈبل زنجیری" },
+  { value: "choka", label: "چوکا سلائی" },
+  { value: "double_choka", label: "ڈبل چوکا" },
+  { value: "gum_silai", label: "گم سلائی" },
+]
+
+// Replaced by the list above. Kept so older orders still show what they were
+// saved with; never offered on a new order.
+export const RETIRED_BUTTON_TYPE_OPTIONS: RadioOptionDefinition[] = [
   { value: "metal_btn", label: "Metal Btn" },
   { value: "STDS", label: "S.T.D.S" },
   { value: "ST3S", label: "S.T.3.S" },
@@ -349,6 +364,17 @@ export const BUTTON_TYPE_OPTIONS: RadioOptionDefinition[] = [
   { value: "RTDS", label: "R.T.D.S" },
   { value: "EMD", label: "EMD" },
 ]
+
+// The choices to list: the current ones, plus a retired one only while the
+// order on the sheet has it picked.
+export function withRetiredChoice<T extends { value: string }>(choices: T[], retired: T[], selected: string[]): T[] {
+  return [...choices, ...retired.filter((choice) => selected.includes(choice.value))]
+}
+
+// Names of the picked button types (silai), in list order, for the printouts.
+export function buttonTypeLabels(codes: string[]): string[] {
+  return [...BUTTON_TYPE_OPTIONS, ...RETIRED_BUTTON_TYPE_OPTIONS].filter((o) => codes.includes(o.value)).map((o) => o.label)
+}
 
 // Confirmed real images for Pocket/Bain-Gala/Collar/Daman option values and
 // a few style flags -- seeded into the DB (pocket_types/bain_gala_types/

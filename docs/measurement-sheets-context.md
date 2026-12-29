@@ -47,7 +47,9 @@ past orders are opened.
 
 The current code needs the three `20261224...` migrations, and the two `20261228...` ones
 (run in order, separately) before Fancy Button or Shoulder Down can be saved on Shalwar
-Kameez or Shirt. The repo does not show
+Kameez or Shirt. The three `20261229...` ones (same way) are needed before any Shalwar
+Kameez or Shirt order, or the Settings page, can be saved: they add the Urdu Button Types
+(silai) and let an order have several. The repo does not show
 whether they have been run on the live database.
 
 ## Part 2: Opening past orders

@@ -224,7 +224,7 @@ namespace, different auth system, different session cookie, own
   whole form. Save writes through the `create_shalwar_kameez_order` RPC;
   Print builds an A5 order-sheet HTML string (`lib/utils/order-sheet.ts`)
   and opens it in a print popup; Print Receipt shows a confirmation preview
-  (`receipt-preview-dialog.tsx`) before printing an 80mm thermal-receipt HTML
+  (`receipt-preview-dialog.tsx`) before printing an A5 receipt HTML
   string (`lib/utils/receipt.ts`). "Delete" and "Search by record no." are
   UI-present but not wired up yet.
 - **`components/tailor-auth/change-password-modal.tsx`** +

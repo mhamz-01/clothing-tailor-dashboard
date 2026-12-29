@@ -20,16 +20,20 @@ import {
   PART_DESIGNS,
   PART_TYPE_DB_CODES,
   POCKET_OPTIONS,
+  RETIRED_BUTTON_TYPE_OPTIONS,
   STYLE_FLAGS,
   STYLE_FLAG_DB_CODES,
   VALID_COLLAR_TYPE_CODES,
+  withRetiredChoice,
 } from "@/lib/constants/shalwar-kameez"
 import { changedMeasurementNames } from "@/lib/garments/measurement-history"
+import { sumButtonPrices } from "@/lib/garments/billing"
 import { datesForSave } from "@/lib/garments/new-order-dates"
 import { valuesFromOrder } from "@/lib/garments/shalwar-kameez-values"
 import { errorMessage } from "@/lib/utils/error-message"
 import { addDaysToDateInputValue, formatDueDate, todayDateInputValue } from "@/lib/utils/date"
-import { buildReceiptHtml, printReceiptHtml } from "@/lib/utils/receipt"
+import { clientDetailsError } from "@/lib/utils/client-details"
+import { buildReceiptHtml, printReceiptHtml, type ReceiptData } from "@/lib/utils/receipt"
 import { buildShalwarKameezSheetHtml } from "@/lib/utils/shalwar-kameez-sheet"
 import type {
   BasicCheckKey,
@@ -75,7 +79,8 @@ function createInitialState(): ShalwarKameezFormState {
       shoulderDown: false,
     },
     partDesigns: PART_DESIGNS.map((definition) => ({ ...definition, size1: "", size2: "", designNo: "" })),
-    radios: { pocket: "", bain: "", collar: "", daman: "", button: "" },
+    radios: { pocket: "", bain: "", collar: "", daman: "" },
+    buttonTypes: [],
     bainSize: "",
     collarSize: "",
     order: { quantity: "", deliveryDate: "", clothAmount: "", shillingAmt: "", othersAmt: "", advance: "" },
@@ -160,6 +165,7 @@ function snapshotEditableState(s: ShalwarKameezFormState): string {
     styleFlags: s.styleFlags,
     partDesigns: s.partDesigns,
     radios: s.radios,
+    buttonTypes: s.buttonTypes,
     bainSize: s.bainSize,
     collarSize: s.collarSize,
     order: s.order,
@@ -238,7 +244,6 @@ export function useShalwarKameezForm() {
   const buttonPricesQuery = useButtonPrices()
   const pricingSettingsQuery = usePricingSettings()
   const nextRecordNoQuery = useQuery({ queryKey: queryKeys.nextRecordNo, queryFn: fetchNextRecordNo })
-  const buttonPrices = buttonPricesQuery.pricesByCode
   const pricingSettings = pricingSettingsQuery.data ?? null
 
   // Fills in the still-blank Record No./Delivery Date the first time their
@@ -261,22 +266,23 @@ export function useShalwarKameezForm() {
     })
   }
 
-  // Others Amt folds in the selected Button Type's price (client request --
+  // Others Amt folds in the picked Button Types' prices (client request --
   // it used to live inside Tailoring Amt instead, see tailoringAmount below).
   // Others Amt is also a plain tailor-editable field, so the injected amount
   // has to coexist with whatever they've typed on top of it -- tracked as a
   // delta against what was last applied, same render-time-adjustment idiom
   // as the block above, rather than a useEffect. Driven off the live
-  // radios.button + buttonPrices rather than the click that set them, so it
-  // self-corrects the same way regardless of *how* the button got selected
+  // buttonTypes + buttonPrices rather than the click that set them, so it
+  // self-corrects the same way regardless of *how* a type got selected
   // (a click, loading a client's previous order, Prev/Next) and once
   // buttonPrices (loaded async) actually arrives.
   const [lastAppliedButton, setLastAppliedButton] = useState<{ code: string; price: number } | null>(null)
   if (buttonPricesQuery.isSuccess) {
-    const currentButtonPrice = buttonPrices[state.radios.button] ?? 0
-    if (!lastAppliedButton || lastAppliedButton.code !== state.radios.button || lastAppliedButton.price !== currentButtonPrice) {
+    const currentButtonPrice = sumButtonPrices(state.buttonTypes, buttonPricesQuery.data)
+    const pickedButtons = state.buttonTypes.join()
+    if (!lastAppliedButton || lastAppliedButton.code !== pickedButtons || lastAppliedButton.price !== currentButtonPrice) {
       const delta = currentButtonPrice - (lastAppliedButton?.price ?? 0)
-      setLastAppliedButton({ code: state.radios.button, price: currentButtonPrice })
+      setLastAppliedButton({ code: pickedButtons, price: currentButtonPrice })
       setState((prev) => {
         const updatedOthersAmt = amountOrDefault(prev.order.othersAmt, pricingSettings?.defaultOthersAmount ?? 0) + delta
         const next = { ...prev, order: { ...prev.order, othersAmt: updatedOthersAmt === 0 ? "" : String(updatedOthersAmt) } }
@@ -575,6 +581,13 @@ export function useShalwarKameezForm() {
     setState((prev) => ({ ...prev, radios: { ...prev.radios, [group]: value } }))
   }
 
+  function toggleButtonType(code: string) {
+    setState((prev) => ({
+      ...prev,
+      buttonTypes: prev.buttonTypes.includes(code) ? prev.buttonTypes.filter((c) => c !== code) : [...prev.buttonTypes, code],
+    }))
+  }
+
   function updatePartDesign(index: number, field: "size1" | "size2" | "designNo", value: string) {
     setState((prev) => {
       const partDesigns = prev.partDesigns.slice()
@@ -635,10 +648,8 @@ export function useShalwarKameezForm() {
   }
 
   function getSaveError(): string | null {
-    if (!state.clientNo.trim() || !state.clientName.trim() || !state.phoneNo.trim()) {
-      return "Client No, Client Name, and Phone No are required."
-    }
-    if (!CLIENT_NO_PATTERN.test(state.clientNo.trim())) return "Client No must be a letter-number, e.g. A-1."
+    const clientError = clientDetailsError(state)
+    if (clientError) return clientError
     if (!state.bookDate) return "Book Date is required."
     return null
   }
@@ -734,7 +745,7 @@ export function useShalwarKameezForm() {
       bainGalaTypeCode: state.radios.bain || null,
       collarTypeCode: VALID_COLLAR_TYPE_CODES.includes(state.radios.collar) ? state.radios.collar : null,
       damanTypeCode: state.radios.daman || null,
-      buttonTypeCode: state.radios.button || null,
+      buttonTypeCodes: state.buttonTypes,
       bainSize: state.bainSize || null,
       collarSize: state.collarSize || null,
       extraNo1: toNullableNumber(state.extraNo1),
@@ -937,6 +948,8 @@ export function useShalwarKameezForm() {
   // Opens the confirmation preview -- see receiptHtml/confirmPrintReceipt
   // below, which do the actual building and printing once confirmed.
   function handlePrintReceipt() {
+    const problem = clientDetailsError(state)
+    if (problem) return flashStatus(problem, "error")
     setReceiptPreviewOpen(true)
   }
   function closeReceiptPreview() {
@@ -952,11 +965,10 @@ export function useShalwarKameezForm() {
     if (entry.kind !== "kameez_shalwar") return
     const { order, summary } = entry
     const clientNo = state.clientNo.trim().toUpperCase()
-    const buttonCode = order.buttonTypeCode ?? ""
     let buttonPrice: number
     try {
       const prices = await queryClient.ensureQueryData({ queryKey: queryKeys.buttonPrices, queryFn: fetchButtonTypePrices })
-      buttonPrice = prices.find((row) => row.code === buttonCode)?.price ?? 0
+      buttonPrice = sumButtonPrices(order.buttonTypeCodes, prices)
     } catch (error) {
       return flashStatus(errorMessage(error), "error")
     }
@@ -987,8 +999,8 @@ export function useShalwarKameezForm() {
     claimSheet(clientNo)
     searchMatchedClientNoRef.current = clientNo
     deliveryDateTouchedRef.current = true
-    // The stored Others Amt already includes the button's price.
-    setLastAppliedButton({ code: buttonCode, price: buttonPrice })
+    // The stored Others Amt already includes the button types' prices.
+    setLastAppliedButton({ code: order.buttonTypeCodes.join(), price: buttonPrice })
     setState((prev) => {
       const next = withOrder(prev)
       lastSnapshotRef.current = snapshotEditableState(next)
@@ -1127,29 +1139,33 @@ export function useShalwarKameezForm() {
   const bainOptions = mapRadioOptions(BAIN_GALA_OPTIONS, "bain")
   const collarOptions = mapRadioOptions(COLLAR_OPTIONS, "collar")
   const damanOptions = mapRadioOptions(DAMAN_OPTIONS, "daman")
-  const buttonOptions = mapRadioOptions(BUTTON_TYPE_OPTIONS, "button")
-  const selectedButtonType = buttonOptions.find((option) => option.checked)
+  const buttonOptions = withRetiredChoice(BUTTON_TYPE_OPTIONS, RETIRED_BUTTON_TYPE_OPTIONS, state.buttonTypes).map((option) => ({
+    ...option,
+    checked: state.buttonTypes.includes(option.value),
+    onChange: () => toggleButtonType(option.value),
+  }))
 
   // Rebuilt fresh every render from the same live values the Order Summary
   // panel shows -- not a snapshot taken at print time, so the preview dialog
   // (and the eventual print) always reflects whatever's currently on screen,
   // same as the rest of this form.
-  const receiptHtml = buildReceiptHtml({
-    recordNo: state.recordNo,
+  // After a save (`savedRecordNo` given) it shows the dates and advance saved.
+  const buildReceipt = (savedRecordNo?: string): ReceiptData => ({
+    recordNo: savedRecordNo ?? state.recordNo,
     clientNo: state.clientNo,
     clientName: state.clientName,
-    bookDate: formatDueDate(state.bookDate),
+    bookDate: formatDueDate(savedRecordNo ? saveDates.bookDate : state.bookDate),
     quantity: String(quantity),
-    deliveryDate: formatDueDate(deliveryDate),
-    buttonTypeLabel: selectedButtonType?.label ?? null,
+    deliveryDate: formatDueDate(savedRecordNo ? saveDates.deliveryDate : deliveryDate),
     tailoringAmount: `Rs ${tailoringAmount.toFixed(2)}`,
     clothAmount: `Rs ${clothAmount.toFixed(2)}`,
     shillingAmt: `Rs ${shillingAmt.toFixed(2)}`,
     othersAmt: `Rs ${othersAmt.toFixed(2)}`,
     total: `Rs ${total.toFixed(2)}`,
-    advance: `Rs ${advance.toFixed(2)}`,
-    balance: `Rs ${balance.toFixed(2)}`,
+    advance: `Rs ${(savedRecordNo ? advance - clearedAdvance : advance).toFixed(2)}`,
+    balance: `Rs ${(savedRecordNo ? balance + clearedAdvance : balance).toFixed(2)}`,
   })
+  const receiptHtml = buildReceiptHtml(buildReceipt())
 
   // After a save (`savedRecordNo` given), print the dates it was saved under.
   const buildSheet = (savedRecordNo?: string) =>
@@ -1162,16 +1178,18 @@ export function useShalwarKameezForm() {
       quantity: String(quantity),
     })
 
-  // Print button: asks to save first unless this exact order is already saved.
+  // Print button: asks what to print, and to save too unless this exact order is already saved.
   const printFlow = usePrintWithSave({
     isAlreadySaved: () => savedSnapshotRef.current === snapshotEditableState(state),
     isSaving: createOrderMutation.isPending,
+    getClientError: () => clientDetailsError(state),
     getSaveError,
     save: handleSave,
     onAsk: () => {
       if (state.openedOrder) void nextRecordNoQuery.refetch()
     },
-    buildHtml: buildSheet,
+    buildSheet,
+    buildReceipt,
     flash: flashStatus,
   })
 

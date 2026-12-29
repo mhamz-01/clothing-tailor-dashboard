@@ -8,11 +8,10 @@ import { useGarmentBasePrices } from "@/hooks/garment-order/use-garment-base-pri
 import { usePrintWithSave } from "@/hooks/garment-order/use-print-with-save"
 import { useStatusMessage } from "@/hooks/garment-order/use-status-message"
 import { usePricingSettings } from "@/hooks/shalwar-kameez/use-pricing-settings"
-import { CLIENT_NO_PATTERN } from "@/lib/constants/tailor-form"
 import { changedMeasurementNames } from "@/lib/garments/measurement-history"
 import { datesForSave } from "@/lib/garments/new-order-dates"
-import { computeBilling } from "@/lib/garments/billing"
-import { createInitialValues, serializeDetails, serializePartDesigns, valuesFromRecord } from "@/lib/garments/form-values"
+import { computeBilling, sumButtonPrices } from "@/lib/garments/billing"
+import { buttonTypesFromDetails, createInitialValues, serializeDetails, serializePartDesigns, valuesFromRecord } from "@/lib/garments/form-values"
 import {
   createGarmentOrder,
   deleteGarmentOrder,
@@ -23,7 +22,8 @@ import { queryKeys } from "@/lib/queries/keys"
 import { errorMessage } from "@/lib/utils/error-message"
 import { addDaysToDateInputValue, formatDueDate, todayDateInputValue } from "@/lib/utils/date"
 import { buildGarmentOrderSheetHtml } from "@/lib/utils/garment-order-sheet"
-import { buildReceiptHtml, printReceiptHtml } from "@/lib/utils/receipt"
+import { clientDetailsError } from "@/lib/utils/client-details"
+import { buildReceiptHtml, printReceiptHtml, type ReceiptData } from "@/lib/utils/receipt"
 import type {
   CreateGarmentOrderInput,
   GarmentDefinition,
@@ -146,8 +146,7 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
   // Delivery Date follows Book Date + turnaround days until the tailor edits it.
   const deliveryDate =
     state.order.deliveryDate || (pricing ? addDaysToDateInputValue(state.bookDate, pricing.deliveryTurnaroundDays) : state.bookDate)
-  const buttonCode = def.buttonType ? state.values.options[def.buttonType.column] : ""
-  const buttonPrice = buttonCode ? (buttonPricesQuery.data?.find((row) => row.code === buttonCode)?.price ?? 0) : 0
+  const buttonPrice = sumButtonPrices(state.values.buttonTypes, buttonPricesQuery.data ?? [])
   const defaults = pricing ?? NO_DEFAULTS
   const baseTailoringAmount = basePricesQuery.data?.[def.key] ?? 0
   const billing = computeBilling(def, state.order, { baseTailoringAmount, defaults, buttonPrice })
@@ -283,6 +282,14 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
     })
   }
 
+  function toggleButtonType(code: string) {
+    update((prev) => {
+      const picked = prev.values.buttonTypes
+      const buttonTypes = picked.includes(code) ? picked.filter((c) => c !== code) : [...picked, code]
+      return { ...prev, values: { ...prev.values, buttonTypes } }
+    })
+  }
+
   function setNote(note: string) {
     update((prev) => ({ ...prev, values: { ...prev.values, note } }))
   }
@@ -315,9 +322,8 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
   })
 
   function getSaveError(): string | null {
-    const clientNo = state.clientNo.trim()
-    if (!clientNo || !state.clientName.trim() || !state.phoneNo.trim()) return "Client No, Client Name, and Phone No are required."
-    if (!CLIENT_NO_PATTERN.test(clientNo)) return "Client No must be a letter-number, e.g. A-1."
+    const clientError = clientDetailsError(state)
+    if (clientError) return clientError
     if (!state.bookDate) return "Book Date is required."
     if (!isPricingReady) return "Pricing settings are still loading — try again in a moment."
     if (saveBilling.advance > saveBilling.total) return "Advance can't be more than the total."
@@ -388,14 +394,13 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
   }
 
   // Puts a saved order on the sheet, billing included. The stored Others Amt
-  // already contains the button type's price, which is added back by
-  // computeBilling, so it is subtracted here first.
+  // already contains the button types' prices, which are added back by
+  // computeBilling, so they are subtracted here first.
   async function showRecord(record: GarmentOrderRecord, lastOrderDate: string) {
     let recordButtonPrice = 0
     if (def.buttonType) {
       const prices = await queryClient.ensureQueryData({ queryKey: queryKeys.buttonPrices, queryFn: fetchButtonTypePrices })
-      const code = String(record.details[def.buttonType.column] ?? "")
-      recordButtonPrice = prices.find((row) => row.code === code)?.price ?? 0
+      recordButtonPrice = sumButtonPrices(buttonTypesFromDetails(def, record.details), prices)
     }
 
     const withRecord = (prev: FormState): FormState => ({
@@ -472,16 +477,41 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
   }
 
   // ---- Printing --------------------------------------------------------------
+  // After a save (`savedRecordNo` given), print the dates and advance it was saved
+  // with, not the ones on screen before.
+  function buildReceipt(savedRecordNo?: string): ReceiptData {
+    const shown = savedRecordNo ? saveBilling : billing
+    return {
+      recordNo: savedRecordNo ?? recordNo,
+      clientNo: state.clientNo,
+      clientName: state.clientName,
+      bookDate: formatDueDate(savedRecordNo ? saveDates.bookDate : state.bookDate),
+      quantity: String(shown.quantity),
+      deliveryDate: formatDueDate(savedRecordNo ? saveDates.deliveryDate : deliveryDate),
+      garmentLabel: def.titleEn,
+      quantityLabel: def.quantityLabel,
+      showOthersAmt: def.showOthersAmt,
+      tailoringAmount: formatRupees(shown.tailoringAmount),
+      clothAmount: formatRupees(shown.clothAmount),
+      shillingAmt: formatRupees(shown.shillingAmt),
+      othersAmt: formatRupees(shown.othersAmt),
+      total: formatRupees(shown.total),
+      advance: formatRupees(shown.advance),
+      balance: formatRupees(shown.balance),
+    }
+  }
+
   const printFlow = usePrintWithSave({
     isAlreadySaved: () => savedSnapshotRef.current === snapshotEditableState(state),
     isSaving: createMutation.isPending,
+    getClientError: () => clientDetailsError(state),
     getSaveError,
     save: handleSave,
     onAsk: () => {
       if (state.openedOrder) void nextRecordNoQuery.refetch()
     },
-    // After a save, print the dates and advance it was saved with, not the ones on screen before.
-    buildHtml: (savedRecordNo) =>
+    buildReceipt,
+    buildSheet: (savedRecordNo) =>
       buildGarmentOrderSheetHtml({
         definition: def,
         values: state.values,
@@ -497,27 +527,13 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
   })
 
   // Built only while the preview is open (it embeds the page origin for the logo).
-  const receiptHtml = receiptPreviewOpen
-    ? buildReceiptHtml({
-        recordNo,
-        clientNo: state.clientNo,
-        clientName: state.clientName,
-        bookDate: formatDueDate(state.bookDate),
-        quantity: String(billing.quantity),
-        deliveryDate: formatDueDate(deliveryDate),
-        buttonTypeLabel: def.buttonType?.choices.find((choice) => choice.value === buttonCode)?.label ?? null,
-        garmentLabel: def.titleEn,
-        quantityLabel: def.quantityLabel,
-        showOthersAmt: def.showOthersAmt,
-        tailoringAmount: formatRupees(billing.tailoringAmount),
-        clothAmount: formatRupees(billing.clothAmount),
-        shillingAmt: formatRupees(billing.shillingAmt),
-        othersAmt: formatRupees(billing.othersAmt),
-        total: formatRupees(billing.total),
-        advance: formatRupees(billing.advance),
-        balance: formatRupees(billing.balance),
-      })
-    : ""
+  const receiptHtml = receiptPreviewOpen ? buildReceiptHtml(buildReceipt()) : ""
+
+  function openReceiptPreview() {
+    const problem = clientDetailsError(state)
+    if (problem) return status.flash(problem, "error")
+    setReceiptPreviewOpen(true)
+  }
 
   function confirmPrintReceipt() {
     printReceiptHtml(receiptHtml).catch((error) => status.flash(`Not printed. ${errorMessage(error)}`, "error"))
@@ -544,6 +560,7 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
     setMeasurement,
     setOption,
     toggleFlag,
+    toggleButtonType,
     setNote,
     updatePart,
     setOrderField,
@@ -571,7 +588,7 @@ export function useGarmentOrderForm(def: GarmentDefinition) {
 
     receiptPreviewOpen,
     receiptHtml,
-    openReceiptPreview: () => setReceiptPreviewOpen(true),
+    openReceiptPreview,
     closeReceiptPreview: () => setReceiptPreviewOpen(false),
     confirmPrintReceipt,
   }

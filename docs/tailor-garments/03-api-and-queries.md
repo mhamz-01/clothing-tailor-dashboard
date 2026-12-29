@@ -123,7 +123,7 @@ cache → `clearForm("Record N deleted.")`.
 | Module | Function | Output |
 |---|---|---|
 | `garment-order-sheet.ts` | `buildGarmentOrderSheetHtml(data)` / `printGarmentOrderSheetHtml(html)` | generated A5 sheet from the garment definition (measurements incl. pairs, selected options + design #, flags, button type, part designs with images, note, amounts) |
-| `receipt.ts` | `buildReceiptHtml(data)` (extended with optional `garmentLabel`, `quantityLabel`, `showOthersAmt`) | 80 mm receipt |
+| `receipt.ts` | `buildReceiptHtml(data)` (extended with optional `garmentLabel`, `quantityLabel`, `showOthersAmt`) | A5 receipt |
 | `html.ts` | `escapeHtml` | shared escaping |
 | `number-input.ts` | `toAmount`, `amountOrDefault`, `toNullable*`, `numberToInput` | string-input conversions |
 

@@ -16,6 +16,7 @@ import {
   PART_DESIGN_IMAGES,
   SIZE_FRACTION_LABELS,
   STYLE_FLAG_IMAGES,
+  buttonTypeLabels,
 } from "@/lib/constants/shalwar-kameez"
 import { buildOrderSheetHtml, type OrderSheetDesignItem } from "@/lib/utils/order-sheet"
 import type { PartDesignKey } from "@/types/shalwar-kameez"
@@ -128,10 +129,8 @@ function optionRows(data: GarmentOrderSheetData): string {
     .map((flag) => escapeHtml(flag.label))
   if (checked.length > 0) rows.push(`<tr><td>${checked.join(", ")}</td><td class="key">Options</td></tr>`)
 
-  if (definition.buttonType) {
-    const picked = values.options[definition.buttonType.column]
-    if (picked) rows.push(`<tr><td>${escapeHtml(labelOf(definition.buttonType.choices, picked))}</td><td class="key">Button Type</td></tr>`)
-  }
+  const silai = buttonTypeLabels(values.buttonTypes)
+  if (silai.length > 0) rows.push(`<tr><td class="ur" dir="rtl">${escapeHtml(silai.join("، "))}</td><td class="key">Silai</td></tr>`)
   return rows.join("")
 }
 
@@ -150,7 +149,7 @@ function partRows(data: GarmentOrderSheetData): string {
 // Shirt prints on the exact Shalwar Kameez sheet (order-sheet.ts) -- the two
 // garments share a layout, so the shirt's values are mapped into that sheet's
 // data shape instead of keeping a second copy of its CSS. Shirt-only extras the
-// Kameez sheet has no place for (Nokdar Tera, Chak Asten, Dobat, Button Type,
+// Kameez sheet has no place for (Nokdar Tera, Chak Asten, Dobat,
 // old Bain/Collar design #) are not printed, same as that sheet.
 function buildShirtSheetHtml(data: GarmentOrderSheetData): string {
   const { definition, values, billing } = data
@@ -205,6 +204,7 @@ function buildShirtSheetHtml(data: GarmentOrderSheetData): string {
     kafDboty: has("kaf_dboty"),
     shalwarZip: null,
     bazu: partItem("bazu", "بازو", " / ", true),
+    silai: buttonTypeLabels(values.buttonTypes),
     daman: null,
     fancyButton: has("fancy_button"),
     shoulderDown: has("shoulder_down"),

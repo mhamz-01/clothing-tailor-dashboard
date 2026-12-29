@@ -1,18 +1,18 @@
-# Print Receipt (thermal printer)
+# Print Receipt (A5)
 
 Reference map for the Shalwar Kameez order form's "Print Receipt" button —
 what each file does, why the implementation is shaped this way, and what to
-check/change once a real thermal printer is connected. See
+check when setting up the printer. See
 `components/shalwar-kameez/` for the order form this button lives on.
 
 ## What it does today
 
 1. Tailor clicks **Print Receipt** in the action bar.
 2. A confirmation dialog opens showing an exact preview of the receipt —
-   client identity + full Order Summary (Suit Qty, Delivery Date, Button
-   Type, Tailoring/Cloth/Shiling/Others Amt, Total, Advance, Balance).
+   client identity + full Order Summary (Suit Qty, Delivery Date,
+   Tailoring/Cloth/Shiling/Others Amt, Total, Advance, Balance).
 3. **Confirm & Print** opens the browser's native print dialog, pre-sized
-   for an 80mm thermal roll. The tailor picks the printer (or it's already
+   for A5 portrait paper, like the order sheets. The tailor picks the printer (or it's already
    default) and prints. **Cancel** closes the dialog, nothing is sent
    anywhere.
 
@@ -27,25 +27,23 @@ changes if that ever needs to become fully silent.
 
 | File | Role |
 | --- | --- |
-| `lib/utils/receipt.ts` | The core logic. `buildReceiptHtml(data, paperWidthMm?)` returns a **standalone HTML string** (own `<style>`, own `@page` rule) — this is the actual receipt content. `printReceiptHtml(html)` opens that string in its own popup window and drives the print. |
+| `lib/utils/receipt.ts` | The core logic. `buildReceiptHtml(data)` returns a **standalone HTML string** (own `<style>`, own `@page` rule) — this is the actual receipt content. `printReceiptHtml(html)` opens that string in its own popup window and drives the print. |
 | `components/shalwar-kameez/receipt-preview-dialog.tsx` | The confirmation modal. Renders the *exact* HTML string from `buildReceiptHtml` inside an `<iframe srcDoc={html}>`, so what's approved is pixel-identical to what prints — not a separate mockup that could drift out of sync. |
 | `hooks/shalwar-kameez/use-shalwar-kameez-form.ts` | Wires it together — `receiptPreviewOpen` (dialog open/closed), `receiptHtml` (rebuilt fresh every render from live form state, see lines 862–876), `handlePrintReceipt` (opens the dialog), `closeReceiptPreview`, `confirmPrintReceipt` (calls `printReceiptHtml`, catches a blocked-popup error via the existing `flashStatus` toast). |
 | `components/shalwar-kameez/shalwar-kameez-form.tsx` | Renders `<ReceiptPreviewDialog>`, wired to the four hook values/handlers above. |
 | `components/shalwar-kameez/action-bar.tsx` | Unchanged — already had the "Print Receipt" button calling `onPrintReceipt`, which now does something instead of a stub. |
 
-**Not touched by this feature:** the plain **Print** button
-(`handlePrint` in the hook, calls `window.print()` directly) — that prints
-the whole order-entry board on regular paper and is a completely separate
-flow. This distinction is load-bearing, see below.
+**Also printed from the Print button:** its dialog (`print-save-dialog.tsx`,
+`hooks/garment-order/use-print-with-save.ts`) offers the order sheet, the
+receipt or both. "Both" is one two-page job built by
+`buildSheetWithReceiptHtml` in `lib/utils/receipt.ts`.
 
 ## Why a popup window, not printing the current page
 
 A CSS `@page` rule (the thing that sets the paper size) **cannot be scoped
 to a class or element** — it applies to the whole print job, full stop. If
-the receipt's `@page { size: 80mm auto }` lived in the app's own
-stylesheet, it would also hijack the *existing* plain **Print** button the
-next time someone used it, shrinking the whole order board down to
-receipt width. Building the receipt as its own standalone HTML document
+the receipt's `@page` size lived in the app's own
+stylesheet, it would also apply to every other print of the app. Building the receipt as its own standalone HTML document
 and printing it in a separate popup keeps the two print flows from ever
 touching each other. Don't try to "simplify" this by merging them into one
 `@media print` block in `globals.css` — that reintroduces the collision.
@@ -78,19 +76,17 @@ Test the flow first with **whatever printer/PDF option Windows already
 offers** — the OS print dialog appears the same way regardless. To check
 the receipt renders correctly without wasting paper, pick "Microsoft
 Print to PDF" (or similar) as the destination once, open the PDF, confirm
-it looks right, *then* point it at the real thermal printer.
+it looks right, *then* point it at the real printer.
 
 Things to verify/adjust once the real printer is connected:
 
 - **It should just work as a normal Windows printer first.** Print a test
   page from Notepad or anywhere else before touching this app — if that
   doesn't work, it's a driver/OS problem, not something to debug here.
-- **Paper width** — `buildReceiptHtml` defaults to `paperWidthMm = 80`
-  (see the function signature in `lib/utils/receipt.ts`). If the roll
-  turns out to be 58mm, pass `buildReceiptHtml({...}, 58)` at the call
-  site in `use-shalwar-kameez-form.ts` (~line 862) instead of leaving the
-  second argument off.
-- **Default printer** — Windows' "Set as default printer" on the thermal
+- **Paper size**: the receipt is A5 portrait (`RECEIPT_WIDTH_MM` and
+  `RECEIPT_HEIGHT_MM` in `lib/utils/receipt.ts`; the preview dialog uses the
+  same two values). Load A5 paper and pick A5 in the print dialog.
+- **Default printer** — Windows' "Set as default printer" on the
   printer means the OS dialog opens with it pre-selected, so confirming a
   print is closer to one click instead of two.
 - **If it later needs to be fully silent** (zero dialog after Confirm) —

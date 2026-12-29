@@ -8,8 +8,8 @@ interface ButtonTypePanelProps {
   // option is its own row (index), unlike the horizontal radio rows
   // elsewhere which fix the row and vary the column.
   navCol: number
-  // Row/col of Order Summary's last amount field (Advance) -- this list runs
-  // longer than that column, so the rows past its end (RTSS/RTDS/EMD) have
+  // Row/col of Order Summary's last amount field (Advance) -- this list can run
+  // longer than that column, so any rows past its end have
   // no row-aligned amount field for ArrowLeft to land on. Those rows fall
   // back to landing here instead of doing nothing (see keyboard-nav's
   // data-nav-left-fallback); rows that do have an aligned field are
@@ -18,21 +18,21 @@ interface ButtonTypePanelProps {
   leftFallbackCol: number
 }
 
-// Single-select list — a `<button_type_id>` FK, so radios underneath for
-// correct exclusivity — but styled as small squares (appearance-none) to
-// match the Claude Design spec's checkbox look pixel-for-pixel.
+// Pick-any list of button types (silai): checkboxes, styled as small squares
+// (appearance-none) to match the Claude Design spec pixel-for-pixel.
 export function ButtonTypePanel({ options, navCol, leftFallbackRow, leftFallbackCol }: ButtonTypePanelProps) {
   return (
-    <div className="flex w-[98px] shrink-0 flex-col gap-1.5 border-l border-[#D9D4C6] pl-2.5">
-      <div className="text-[10px] font-bold tracking-[0.05em] text-[#444C60] uppercase">Button Type</div>
+    <div className="flex w-[168px] shrink-0 flex-col gap-1 border-l border-[#D9D4C6] pl-2">
+      <div className="mb-0.5 border-b border-[#D9D4C6] pb-1 text-[14px] leading-[18px] font-bold text-[#6F768A]">
+        Silai / <span className="font-[family-name:var(--font-naskh)] text-[17px] font-bold">سلائی</span>
+      </div>
       {options.map((option, index) => (
         <label
           key={option.value}
-          className="flex cursor-pointer items-center gap-1.5 rounded-[3px] text-[12px] font-semibold text-[#1B2233] [&:has(:focus-visible)]:bg-[#FBF6EA]"
+          className="-mx-1 flex cursor-pointer items-center gap-1.5 rounded-[4px] px-1 text-[12px] font-semibold text-[#0F1626] transition-colors hover:bg-[#EEF1F7] has-[:checked]:bg-[#D5DEF0] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#1F2A44]"
         >
           <input
-            type="radio"
-            name="buttonType"
+            type="checkbox"
             checked={option.checked}
             onChange={option.onChange}
             onKeyDown={(e) => {
@@ -45,7 +45,10 @@ export function ButtonTypePanel({ options, navCol, leftFallbackRow, leftFallback
             data-nav-left-fallback={`${leftFallbackRow}:${leftFallbackCol}`}
             className="size-[14px] shrink-0 cursor-pointer appearance-none rounded-[2px] border border-[#6A6F7E] bg-white checked:border-[#1F2A44] checked:bg-[#1F2A44]"
           />
-          {option.label}
+          {/* Urdu names; an older order's retired type is still in English. */}
+          <span dir="auto" className="font-[family-name:var(--font-naskh),var(--font-inter)] text-[16px] leading-[22px] font-bold whitespace-nowrap">
+            {option.label}
+          </span>
         </label>
       ))}
     </div>

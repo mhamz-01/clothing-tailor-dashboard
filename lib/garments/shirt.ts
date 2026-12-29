@@ -1,4 +1,4 @@
-import { BAIN_SIZE_OPTIONS, BUTTON_TYPE_OPTIONS, COLLAR_SIZE_OPTIONS } from "@/lib/constants/shalwar-kameez"
+import { BAIN_SIZE_OPTIONS, BUTTON_TYPE_OPTIONS, COLLAR_SIZE_OPTIONS, RETIRED_BUTTON_TYPE_OPTIONS } from "@/lib/constants/shalwar-kameez"
 import type { GarmentDefinition } from "@/types/garment-form"
 
 // Shirt Measurement Dashboard copy.dc.html -> shirt_details + shirt_part_designs.
@@ -73,5 +73,5 @@ export const shirt: GarmentDefinition = {
       designNo: { column: "collar_size", label: "Size", choices: COLLAR_SIZE_OPTIONS, text: true },
     },
   ],
-  buttonType: { column: "button_type", choices: BUTTON_TYPE_OPTIONS },
+  buttonType: { column: "button_types", choices: BUTTON_TYPE_OPTIONS, retired: RETIRED_BUTTON_TYPE_OPTIONS },
 }

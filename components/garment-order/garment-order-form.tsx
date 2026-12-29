@@ -25,6 +25,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { withRetiredChoice } from "@/lib/constants/shalwar-kameez"
 import { useGarmentOrderForm } from "@/hooks/garment-order/use-garment-order-form"
 import type { GarmentDefinition } from "@/types/garment-form"
 
@@ -57,12 +58,15 @@ export function GarmentOrderForm({ definition }: { definition: GarmentDefinition
     return () => window.removeEventListener("resize", fit)
   }, [])
 
-  const buttonOptions = definition.buttonType?.choices.map((choice) => ({
-    value: choice.value,
-    label: choice.label,
-    checked: state.values.options[definition.buttonType!.column] === choice.value,
-    onChange: () => form.setOption(definition.buttonType!.column, choice.value),
-  }))
+  const { buttonType } = definition
+  const buttonOptions =
+    buttonType &&
+    withRetiredChoice(buttonType.choices, buttonType.retired, state.values.buttonTypes).map((choice) => ({
+      value: choice.value,
+      label: choice.label,
+      checked: state.values.buttonTypes.includes(choice.value),
+      onChange: () => form.toggleButtonType(choice.value),
+    }))
 
   const fiveButtonsItem = {
     key: FIVE_BUTTONS_FLAG,
@@ -123,7 +127,7 @@ export function GarmentOrderForm({ definition }: { definition: GarmentDefinition
             onClientDeleted={lookup.handleClientDeleted}
           />
 
-          <div className={`grid min-h-0 flex-1 gap-2 ${hasPairs ? "grid-cols-[300px_1fr_420px]" : "grid-cols-[228px_1fr_420px]"}`}>
+          <div className={`grid min-h-0 flex-1 gap-2 ${hasPairs ? "grid-cols-[300px_1fr_432px]" : "grid-cols-[228px_1fr_432px]"}`}>
             <div className="relative grid min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]">
               <GarmentMeasurementsPanel
                 measurements={definition.measurements}
@@ -199,6 +203,9 @@ export function GarmentOrderForm({ definition }: { definition: GarmentDefinition
 
       <PrintSaveDialog
         open={form.printFlow.open}
+        saved={form.printFlow.saved}
+        choice={form.printFlow.choice}
+        onChoose={form.printFlow.setChoice}
         newOrder={form.newOrder}
         onCancel={form.printFlow.cancel}
         onPrintOnly={form.printFlow.printOnly}

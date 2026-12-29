@@ -6,7 +6,7 @@ import type { ShalwarKameezFormState } from "@/types/shalwar-kameez"
 type ShalwarKameezMeasurementValues = Pick<ShalwarKameezFormState, "measurements" | "extraNo1" | "extraNo2">
 type ShalwarKameezStyleValues = Pick<
   ShalwarKameezFormState,
-  "basicChecks" | "styleFlags" | "partDesigns" | "radios" | "bainSize" | "collarSize"
+  "basicChecks" | "styleFlags" | "partDesigns" | "radios" | "buttonTypes" | "bainSize" | "collarSize"
 >
 // Everything about how the suit is made: no client, dates or amounts.
 export type ShalwarKameezValues = ShalwarKameezMeasurementValues & ShalwarKameezStyleValues & Pick<ShalwarKameezFormState, "note">
@@ -64,8 +64,8 @@ function styleValuesFromOrder(data: LatestClientOrder): ShalwarKameezStyleValues
       bain: data.bainGalaTypeCode ?? "",
       collar: data.collarTypeCode ?? "",
       daman: data.damanTypeCode ?? "",
-      button: data.buttonTypeCode ?? "",
     },
+    buttonTypes: data.buttonTypeCodes,
     bainSize: data.bainSize ?? "",
     collarSize: data.collarSize ?? "",
   }

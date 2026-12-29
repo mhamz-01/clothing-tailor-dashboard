@@ -283,7 +283,7 @@ export async function fetchLatestOrderForClient(clientNo: string): Promise<Lates
     bain_gala_type_code: string | null
     collar_type_code: string | null
     daman_type_code: string | null
-    button_type_code: string | null
+    button_type_codes: string[] | null
     bain_size: string | null
     collar_size: string | null
     extra_no1: number | null
@@ -314,7 +314,7 @@ export async function fetchLatestOrderForClient(clientNo: string): Promise<Lates
     bainGalaTypeCode: row.bain_gala_type_code,
     collarTypeCode: row.collar_type_code,
     damanTypeCode: row.daman_type_code,
-    buttonTypeCode: row.button_type_code,
+    buttonTypeCodes: row.button_type_codes ?? [],
     bainSize: row.bain_size,
     collarSize: row.collar_size,
     extraNo1: row.extra_no1,
@@ -361,7 +361,9 @@ export async function createShalwarKameezOrder(input: CreateShalwarKameezOrderIn
     p_bain_gala_type_code: input.bainGalaTypeCode,
     p_collar_type_code: input.collarTypeCode,
     p_daman_type_code: input.damanTypeCode,
-    p_button_type_code: input.buttonTypeCode,
+    // The single-type parameter is only for the app version before multi-select.
+    p_button_type_code: null,
+    p_button_type_codes: input.buttonTypeCodes,
     p_bain_size: input.bainSize,
     p_collar_size: input.collarSize,
     p_extra_no1: input.extraNo1,

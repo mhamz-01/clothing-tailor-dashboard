@@ -12,6 +12,7 @@ import {
   SIZE_FRACTION_LABELS,
   STYLE_FLAG_DB_CODES,
   STYLE_FLAG_IMAGES,
+  buttonTypeLabels,
 } from "@/lib/constants/shalwar-kameez"
 import type { ShalwarKameezValues } from "@/lib/garments/shalwar-kameez-values"
 import { formatSizeLabel } from "@/lib/utils/format-size"
@@ -143,6 +144,7 @@ export function buildShalwarKameezSheetHtml(values: ShalwarKameezValues, header:
     kafDboty: values.styleFlags.kafDboty,
     shalwarZip: shalwarZipDesignItem,
     bazu: bazuItem,
+    silai: buttonTypeLabels(values.buttonTypes),
     daman: damanItem,
     fancyButton: values.styleFlags.fancyButton,
     shoulderDown: values.styleFlags.shoulderDown,

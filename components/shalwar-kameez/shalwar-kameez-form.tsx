@@ -104,7 +104,7 @@ export function ShalwarKameezForm() {
             onClientDeleted={form.handleClientDeleted}
           />
 
-          <div className="grid min-h-0 flex-1 grid-cols-[228px_1fr_420px] gap-2">
+          <div className="grid min-h-0 flex-1 grid-cols-[228px_1fr_432px] gap-2">
             <div className="relative grid min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]">
               <MeasurementsPanel
                 rows={form.measurementRows}
@@ -187,6 +187,9 @@ export function ShalwarKameezForm() {
 
       <PrintSaveDialog
         open={form.printFlow.open}
+        saved={form.printFlow.saved}
+        choice={form.printFlow.choice}
+        onChoose={form.printFlow.setChoice}
         newOrder={form.newOrder}
         onCancel={form.printFlow.cancel}
         onPrintOnly={form.printFlow.printOnly}

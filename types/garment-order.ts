@@ -119,7 +119,7 @@ export interface LatestClientOrder {
   bainGalaTypeCode: string | null
   collarTypeCode: string | null
   damanTypeCode: string | null
-  buttonTypeCode: string | null
+  buttonTypeCodes: string[]
   bainSize: string | null
   collarSize: string | null
   // The two unlabeled quick-entry number boxes below Pancha on the
@@ -170,7 +170,7 @@ export interface CreateShalwarKameezOrderInput {
   bainGalaTypeCode: string | null
   collarTypeCode: string | null
   damanTypeCode: string | null
-  buttonTypeCode: string | null
+  buttonTypeCodes: string[]
   bainSize: string | null
   collarSize: string | null
   extraNo1: number | null
