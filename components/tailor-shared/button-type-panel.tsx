@@ -18,18 +18,18 @@ interface ButtonTypePanelProps {
   leftFallbackCol: number
 }
 
-// Pick-any list of button types (silai): checkboxes, styled as small squares
-// (appearance-none) to match the Claude Design spec pixel-for-pixel.
+// Pick-any list of button types (silai): native checkboxes, white with a
+// dark tick when chosen so they show on the teal row.
 export function ButtonTypePanel({ options, navCol, leftFallbackRow, leftFallbackCol }: ButtonTypePanelProps) {
   return (
-    <div className="flex w-[184px] shrink-0 flex-col gap-2 border-l border-[#D9D4C6] pl-2">
-      <div className="border-b border-[#D9D4C6] pb-1 text-[14px] leading-[18px] font-bold text-[#6F768A]">
+    <div className="flex w-[184px] shrink-0 flex-col gap-2 rounded-lg bg-tl-tint px-2.5 py-2">
+      <div className="text-[15px] leading-[18px] font-extrabold text-tl-bar">
         Silai / <span className="font-[family-name:var(--font-naskh)] text-[17px] font-bold">سلائی</span>
       </div>
       {options.map((option, index) => (
         <label
           key={option.value}
-          className="-mx-1 flex cursor-pointer items-center gap-1.5 rounded-[4px] px-1 text-[12px] font-semibold text-[#0F1626] transition-colors hover:bg-[#EEF1F7] has-[:checked]:bg-[#D5DEF0] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#1F2A44]"
+          className="-mx-1 flex cursor-pointer items-center gap-1.5 rounded-[4px] px-1 text-[12px] font-semibold text-tl-ink transition-colors hover:bg-tl-panel has-[:checked]:bg-tl-main has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-tl-accent"
         >
           <input
             type="checkbox"
@@ -43,7 +43,7 @@ export function ButtonTypePanel({ options, navCol, leftFallbackRow, leftFallback
             data-nav-row={index}
             data-nav-col={navCol}
             data-nav-left-fallback={`${leftFallbackRow}:${leftFallbackCol}`}
-            className="size-[14px] shrink-0 cursor-pointer appearance-none rounded-[2px] border border-[#6A6F7E] bg-white checked:border-[#1F2A44] checked:bg-[#1F2A44]"
+            className="size-[15px] shrink-0 cursor-pointer checked:accent-white"
           />
           {/* Urdu names; an older order's retired type is still in English. */}
           <span dir="auto" className="font-[family-name:var(--font-naskh),var(--font-inter)] text-[16px] leading-[22px] font-bold whitespace-nowrap">

@@ -16,7 +16,7 @@ class OrdersErrorBoundary extends Component<{ onRetry: () => void; children: Rea
   render() {
     if (!this.state.failed) return this.props.children
     return (
-      <p role="alert" className="flex items-center gap-3 px-3 py-2 text-[14px] font-medium text-[#A12B1D]">
+      <p role="alert" className="flex items-center gap-3 px-3 py-2 text-[14px] font-medium text-tl-danger">
         Couldn&apos;t load orders — check the connection.
         <button type="button" onClick={this.retry} className="font-bold underline">
           Try again

@@ -60,7 +60,7 @@ export function LogoThreadIcon({ className }: { className?: string }) {
 
 interface BrandLoaderProps {
   label?: string
-  // dark: navy page. light: sits on whatever light page it is placed in.
+  // dark: full-page background, navy for admin and teal for tailors (--loader-* in globals.css). light: sits on whatever light page it is placed in.
   tone?: Tone
   className?: string
 }
@@ -73,7 +73,7 @@ export function BrandLoader({ label = "Loading…", tone = "dark", className }: 
       aria-live="polite"
       className={cn(
         "flex min-h-dvh flex-col items-center justify-center px-6 text-center font-[family-name:var(--font-inter)]",
-        isDark ? "bg-[radial-gradient(ellipse_at_50%_42%,#2C4276_0%,#1F2A44_45%,#0F1830_100%)] text-white" : "text-[#1F2A44]",
+        isDark ? "bg-[radial-gradient(ellipse_at_50%_42%,var(--loader-from)_0%,var(--loader-mid)_45%,var(--loader-to)_100%)] text-white" : "text-primary",
         className
       )}
     >

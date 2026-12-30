@@ -17,14 +17,14 @@ interface ActionBarProps {
   deleteDisabled?: boolean
 }
 
-const outlinedBtn =
-  "h-8 shrink-0 rounded-[4px] border border-[#6A6F7E] bg-white px-3 text-[16px] font-bold whitespace-nowrap text-[#1B2233] hover:border-[#1F2A44] hover:bg-[#F1EEE6] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#6A6F7E] disabled:hover:bg-white"
+const baseBtn =
+  "h-10 shrink-0 cursor-pointer rounded-lg border px-5 text-[16px] font-bold whitespace-nowrap outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-40"
+const outlinedBtn = `${baseBtn} border-tl-main bg-tl-field text-tl-bar hover:bg-tl-tint focus-visible:ring-tl-accent disabled:hover:bg-tl-field`
+// The only amber button on the sheet: Save is what every order ends with.
+const saveBtn = `${baseBtn} border-tl-accent bg-tl-accent px-7 text-tl-accent-ink hover:border-tl-accent-hover hover:bg-tl-accent-hover focus-visible:ring-tl-main`
 
-// Full-width single-row bar below the 3-column body. Print Receipt sits on
-// the left (outlined, icon+text); Save + the rest of the actions are
-// centered together; a matching-width spacer on the right keeps that
-// centered group visually balanced. Mirrors the Claude Design spec (Shalwar
-// Kameez Dashboard.dc.html) pixel-for-pixel.
+// Full-width row below the columns, grouped by job: finish the order, move between
+// clients, then the ones that lose work (Clear, Delete, Exit) kept away from Save.
 export function ActionBar({
   onPrintReceipt,
   onSave,
@@ -39,28 +39,31 @@ export function ActionBar({
   deleteDisabled = false,
 }: ActionBarProps) {
   return (
-    <div className="flex shrink-0 items-center gap-2">
-      <button type="button" onClick={onPrintReceipt} className="flex h-8 shrink-0 items-center gap-1.5 rounded-[4px] border border-[#1F2A44] bg-white px-4 text-[13px] font-bold whitespace-nowrap text-[#1B2233] hover:bg-[#F1EEE6]">
-        <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="#1F2A44" strokeWidth="1.4">
-          <rect x="3" y="8" width="8" height="4" />
-          <path d="M4 8V3h6v5M4 3h6" />
-        </svg>
-        Print Receipt
-      </button>
-
-      <div className="flex flex-1 items-center justify-center gap-1.5">
-        <button type="button" onClick={onSave} className="h-8 min-w-[74px] shrink-0 rounded-[4px] border border-[#1F2A44] bg-[#1F2A44] px-3.5 text-[13px] font-bold whitespace-nowrap text-white hover:bg-[#2A3A5E]">
+    <div className="flex shrink-0 items-center justify-center gap-10">
+      <div className="flex gap-2">
+        <button type="button" onClick={onSave} className={saveBtn}>
           Save
         </button>
-       
+        <button type="button" onClick={onPrint} className={outlinedBtn}>
+          Print
+        </button>
+        <button type="button" onClick={onPrintReceipt} className={outlinedBtn}>
+          Print Receipt
+        </button>
+      </div>
+
+      <div className="flex gap-2">
         <button type="button" onClick={onPrev} disabled={prevDisabled} className={outlinedBtn}>
           Prev
         </button>
         <button type="button" onClick={onNext} disabled={nextDisabled} className={outlinedBtn}>
           Next
         </button>
-        <button type="button" onClick={onPrint} className={outlinedBtn}>
-          Print
+      </div>
+
+      <div className="flex gap-2">
+        <button type="button" onClick={onClear} className={outlinedBtn}>
+          Clear
         </button>
         {onDelete && (
           <button type="button" onClick={onDelete} disabled={deleteDisabled} className={outlinedBtn}>
@@ -70,12 +73,7 @@ export function ActionBar({
         <button type="button" onClick={onExit} className={outlinedBtn}>
           Exit
         </button>
-        <button type="button" onClick={onClear} className={outlinedBtn}>
-          Clear
-        </button>
       </div>
-
-      <div className="w-[120px] shrink-0" />
     </div>
   )
 }

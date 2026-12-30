@@ -13,12 +13,12 @@ import type { MeasurementHistory } from "@/types/order-history"
 const MAX_NAMES = 3
 
 function ChangedNames({ names }: { names: string[] }) {
-  if (names.length === 0) return <span className="text-[12px] font-medium text-[#565D70]">No change</span>
+  if (names.length === 0) return <span className="text-[12px] font-medium text-tl-soft">No change</span>
   const hidden = names.length - MAX_NAMES
   return (
     <span className="flex items-baseline justify-end gap-1.5">
-      {hidden > 0 && <span className="text-[12px] font-bold text-[#8A5A0B]">+{hidden}</span>}
-      <span className="font-[family-name:var(--font-naskh)] text-[15px] font-bold text-[#8A5A0B]" dir="rtl">
+      {hidden > 0 && <span className="text-[12px] font-bold text-tl-warn">+{hidden}</span>}
+      <span className="font-[family-name:var(--font-naskh)] text-[15px] font-bold text-tl-warn" dir="rtl">
         {names.slice(0, MAX_NAMES).join("، ")}
       </span>
     </span>
@@ -27,7 +27,7 @@ function ChangedNames({ names }: { names: string[] }) {
 
 function HistoryList({ history, onPicked }: { history: MeasurementHistory; onPicked: () => void }) {
   const orders = useClientOrders(history.clientNo, history.garmentType)
-  if (orders.length === 0) return <p className="px-3 py-2 text-[13px] font-medium text-[#444C60]">No previous measurements.</p>
+  if (orders.length === 0) return <p className="px-3 py-2 text-[13px] font-medium text-tl-soft">No previous measurements.</p>
 
   return (
     <ul>
@@ -35,7 +35,7 @@ function HistoryList({ history, onPicked }: { history: MeasurementHistory; onPic
         const { orderId, bookDate } = entry.summary
         const older = orders[index + 1]
         return (
-          <li key={orderId} className="border-t border-[#E9E4D8] first:border-t-0">
+          <li key={orderId} className="border-t border-tl-rule first:border-t-0">
             <button
               type="button"
               aria-current={orderId === history.openRecordNo}
@@ -45,17 +45,17 @@ function HistoryList({ history, onPicked }: { history: MeasurementHistory; onPic
                 onPicked()
               }}
               className={cn(
-                "flex h-9 w-full cursor-pointer items-center gap-3 px-2.5 text-left whitespace-nowrap text-[#1B2233] outline-none hover:bg-[#E3E8F3] focus-visible:bg-[#E3E8F3]",
-                orderId === history.openRecordNo && "bg-[#F1EEE6]"
+                "flex h-9 w-full cursor-pointer items-center gap-3 px-2.5 text-left whitespace-nowrap text-tl-ink outline-none hover:bg-tl-tint focus-visible:bg-tl-tint",
+                orderId === history.openRecordNo && "bg-tl-tint"
               )}
             >
               <span className="text-[14px] font-bold tabular-nums">{formatDueDate(bookDate)}</span>
-              <span className="text-[12px] font-medium text-[#565D70]">Record {orderId}</span>
+              <span className="text-[12px] font-medium text-tl-soft">Record {orderId}</span>
               <span className="ml-auto pl-2">
                 {older ? (
                   <ChangedNames names={history.changedNames(entry, older)} />
                 ) : (
-                  orders.length < CLIENT_ORDERS_LIMIT && <span className="text-[12px] font-medium text-[#565D70]">First order</span>
+                  orders.length < CLIENT_ORDERS_LIMIT && <span className="text-[12px] font-medium text-tl-soft">First order</span>
                 )}
               </span>
             </button>
@@ -92,8 +92,8 @@ export function MeasurementHistoryButton({ history }: { history: MeasurementHist
         aria-label="Measurement history"
         title={canOpen ? "See old measurements" : "Load a client to see old measurements"}
         className={cn(
-          "-my-1 flex size-6 cursor-pointer items-center justify-center rounded text-[#1F2A44] hover:bg-[#E3E8F3] disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent",
-          isOpen && "bg-[#E3E8F3]"
+          "-my-1 flex size-6 cursor-pointer items-center justify-center rounded text-white hover:bg-white/20 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent",
+          isOpen && "bg-white/25"
         )}
       >
         <History className="size-4" />
@@ -102,7 +102,7 @@ export function MeasurementHistoryButton({ history }: { history: MeasurementHist
       {isOpen && (
         <div
           tabIndex={-1}
-          className="absolute top-full left-0 z-30 mt-1.5 max-h-[300px] w-max min-w-[290px] origin-top-left animate-in overflow-y-auto rounded-[5px] border border-[#6A6F7E] bg-white shadow-[0_8px_24px_rgba(15,22,38,0.28)] outline-none duration-200 ease-out fade-in-0 slide-in-from-top-2 motion-reduce:animate-none"
+          className="absolute top-full left-0 z-30 mt-1.5 max-h-[300px] w-max min-w-[290px] origin-top-left animate-in overflow-y-auto rounded-[5px] border border-tl-line bg-tl-field shadow-[0_8px_24px_rgba(6,46,47,0.28)] outline-none duration-200 ease-out fade-in-0 slide-in-from-top-2 motion-reduce:animate-none"
         >
           <ClientOrdersBoundary
             key={history.clientNo}

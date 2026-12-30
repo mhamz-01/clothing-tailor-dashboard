@@ -24,7 +24,7 @@ export function RecordNoBox({ recordNo, onSearch, onChange }: RecordNoBoxProps) 
           onChange={onChange ? (e) => onChange(e.target.value) : undefined}
           onKeyDown={onChange ? (e) => e.key === "Enter" && onSearch() : undefined}
           title={onChange ? "Type a Record No. and press Enter to open that order" : "System-tracked — increments automatically on save"}
-          className={cn(STRIP_FIELD_CLASS, "tabular-nums", !onChange && "bg-[#F1EEE6] text-[#444C60]")}
+          className={cn(STRIP_FIELD_CLASS, "tabular-nums", !onChange && "bg-tl-tint text-tl-soft")}
         />
         <StripSearchButton label="Search record" onClick={onSearch} />
       </div>

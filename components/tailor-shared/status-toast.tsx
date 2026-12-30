@@ -18,8 +18,8 @@ interface StatusToastProps {
 const EXIT_MS = 220
 
 const CARD_STYLES: Record<VisibleKind, string> = {
-  loading: "bg-[#1F2A44]",
-  info: "bg-[#1F2A44]",
+  loading: "bg-tl-bar",
+  info: "bg-tl-bar",
   success: "bg-[#14753F]",
   error: "bg-[#B3221A]",
 }

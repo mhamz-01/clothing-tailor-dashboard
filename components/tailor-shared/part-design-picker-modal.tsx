@@ -99,13 +99,13 @@ export function PartDesignPickerModal({ open, row, onOpenChange, onChange, fiveB
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent
         style={{ maxHeight: MODAL_MAX_HEIGHT }}
-        className="relative w-full max-w-[820px] gap-3 overflow-y-auto rounded-[10px] border border-[#DDD8CC] bg-white p-5 shadow-xl"
+        className="relative w-full max-w-[820px] gap-3 overflow-y-auto rounded-[10px] border border-tl-edge bg-tl-panel p-5 shadow-xl"
       >
         <button
           type="button"
           aria-label="Close"
           onClick={() => onOpenChange(false)}
-          className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-[5px] text-[#1B2233] hover:bg-[#F1EEE6]"
+          className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-[5px] text-tl-ink hover:bg-tl-tint"
         >
           <X className="size-5" />
         </button>
@@ -113,12 +113,12 @@ export function PartDesignPickerModal({ open, row, onOpenChange, onChange, fiveB
           type="button"
           onClick={handleClear}
           disabled={!canClear}
-          className="absolute top-3 right-13 h-8 rounded-[5px] border border-[#A12B1D] bg-[#FBECEA] px-3 text-[13px] font-bold text-[#A12B1D] hover:bg-[#F5D9D5] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#FBECEA]"
+          className="absolute top-3 right-13 h-8 rounded-[5px] border border-tl-danger bg-tl-danger-soft px-3 text-[13px] font-bold text-tl-danger hover:bg-tl-danger-soft disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-tl-danger-soft"
         >
           Clear
         </button>
         <AlertDialogHeader>
-          <AlertDialogTitle className="flex items-center gap-2 text-[14px] font-bold text-[#1B2233]">
+          <AlertDialogTitle className="flex items-center gap-2 text-[14px] font-bold text-tl-ink">
             <span className="font-[family-name:var(--font-naskh)] text-[20px]" dir="rtl">
               {row.ur}
             </span>
@@ -138,8 +138,8 @@ export function PartDesignPickerModal({ open, row, onOpenChange, onChange, fiveB
                   onClick={() => onChange("designNo", selected ? "" : image.value)}
                   style={{ gridColumn: (i % imageColumns) + 1, gridRow: Math.floor(i / imageColumns) + 1 }}
                   className={cn(
-                    "relative overflow-hidden rounded-[6px] border-2 bg-[#FBFAF6] p-1.5",
-                    selected ? "border-[#1F2A44]" : "border-[#DDD8CC] hover:border-[#CFC9BA]"
+                    "relative overflow-hidden rounded-[6px] border-2 bg-tl-field p-1.5",
+                    selected ? "border-tl-main" : "border-tl-edge hover:border-tl-edge"
                   )}
                 >
                   {/* object-contain (not cover) — these are line-art references, cropping would cut off part of the design */}
@@ -147,12 +147,12 @@ export function PartDesignPickerModal({ open, row, onOpenChange, onChange, fiveB
                   <span
                     className={cn(
                       "absolute top-1.5 left-1.5 flex size-5 items-center justify-center rounded-sm border",
-                      selected ? "border-[#1F2A44] bg-[#1F2A44]" : "border-[#CFC9BA] bg-white"
+                      selected ? "border-tl-main bg-tl-main" : "border-tl-edge bg-tl-field"
                     )}
                   >
                     {selected && <Check className="size-3.5 text-white" strokeWidth={3} />}
                   </span>
-                  <span className="absolute right-1.5 bottom-1.5 rounded-[3px] bg-[#1F2A44]/70 px-1.5 py-0.5 text-[11px] font-bold text-white">
+                  <span className="absolute right-1.5 bottom-1.5 rounded-[3px] bg-tl-main/70 px-1.5 py-0.5 text-[11px] font-bold text-white">
                     {designLabel(row.key, image.value)}
                   </span>
                 </button>
@@ -168,12 +168,12 @@ export function PartDesignPickerModal({ open, row, onOpenChange, onChange, fiveB
 
         {hasFiveButtons && (
           <AlertDialogFooter className="items-center gap-2">
-            <label className="mr-auto flex cursor-pointer items-center gap-1.5 text-[13px] font-semibold text-[#1B2233]">
+            <label className="mr-auto flex cursor-pointer items-center gap-1.5 text-[13px] font-semibold text-tl-ink">
               <input
                 type="checkbox"
                 checked={fiveButtonsItem.checked}
                 onChange={fiveButtonsItem.onChange}
-                className="size-4 cursor-pointer accent-[#1B2233]"
+                className="size-4 cursor-pointer accent-tl-main"
               />
               {fiveButtonsItem.label}
             </label>
@@ -198,11 +198,11 @@ interface SizeOptionListProps {
 // is the row height that makes both lists fit the screen.
 function SizeOptionList({ label, options, value, onChange }: SizeOptionListProps) {
   return (
-    <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[5px] border border-[#DDD8CC] bg-white">
-      <div className="shrink-0 border-b border-[#DDD8CC] bg-[#FBFAF6] px-1 py-1 text-center text-[10px] font-bold tracking-[0.05em] text-[#565D70] uppercase">
+    <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[5px] border border-tl-edge bg-tl-field">
+      <div className="shrink-0 border-b border-tl-edge bg-tl-field px-1 py-1 text-center text-[10px] font-bold tracking-[0.05em] text-tl-soft uppercase">
         {label}
       </div>
-      <div className="flex flex-col divide-y divide-[#E9E4D8]">
+      <div className="flex flex-col divide-y divide-tl-rule">
         {options.map((option) => (
           <button
             key={option}
@@ -211,7 +211,7 @@ function SizeOptionList({ label, options, value, onChange }: SizeOptionListProps
             onClick={() => onChange(value === option ? "" : option)}
             className={cn(
               "flex h-(--size-row) w-full shrink-0 items-center justify-center px-1 text-[length:min(14px,calc(var(--size-row)*0.85))] leading-none font-semibold whitespace-nowrap",
-              value === option ? "bg-[#1F2A44] text-white" : "text-[#1B2233] hover:bg-[#F1EEE6]"
+              value === option ? "bg-tl-main text-white" : "text-tl-ink hover:bg-tl-tint"
             )}
           >
             {formatSizeLabel(option)}

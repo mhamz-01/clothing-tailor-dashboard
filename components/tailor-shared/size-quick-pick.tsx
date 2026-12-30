@@ -33,10 +33,10 @@ interface SizeQuickPickProps {
 export function SizeQuickPick({ value, onChange, options, navRow, navCol, label = "Size" }: SizeQuickPickProps) {
   return (
     <label className="ml-auto flex shrink-0 items-center gap-1.5">
-      <span className="text-[11px] font-semibold text-[#444C60]">{label}</span>
+      <span className="text-[14px] font-extrabold text-tl-bar">{label}</span>
       <div className="w-20 shrink-0">
         <Select value={value} onValueChange={onChange} data-nav-row={navRow} data-nav-col={navCol}>
-          <SelectTrigger className="flex h-[25px] items-center rounded-[3px] border-[#6A6F7E] bg-white py-0 pr-5 pl-2.5 text-[18px] font-medium text-[#1B2233]">
+          <SelectTrigger className="flex h-[30px] items-center rounded-[5px] border-tl-line bg-tl-field py-0 pr-5 pl-2.5 text-[18px] font-medium text-tl-ink">
             <SelectValue placeholder="—" />
           </SelectTrigger>
           <SelectContent>

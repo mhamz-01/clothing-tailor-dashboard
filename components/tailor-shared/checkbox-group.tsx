@@ -39,7 +39,7 @@ export function CheckboxGroup({ items, columns, navRowOffset = 0 }: CheckboxGrou
 
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[11px] font-medium text-[#565D70]">Select all that apply</span>
+      <span className="text-[12px] font-semibold text-tl-soft">Select all that apply</span>
       <div className={columns ? COLUMNS_CLASS[columns] : "flex flex-wrap items-center gap-x-1 gap-y-1"}>
       {items.map((item, index) => (
         <label key={item.key} className={CHOICE_LABEL_CLASS}>

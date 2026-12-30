@@ -58,15 +58,15 @@ export function ReceiptPreviewDialog({ open, html, onCancel, onConfirm }: Receip
 
   return (
     <AlertDialog open={open} onOpenChange={(next) => !next && onCancel()}>
-      <AlertDialogContent className="w-full max-w-lg gap-3 rounded-[10px] border border-[#DDD8CC] bg-white p-5 shadow-xl">
+      <AlertDialogContent className="w-full max-w-lg gap-3 rounded-[10px] border border-tl-edge bg-tl-panel p-5 shadow-xl">
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-[14px] font-bold text-[#1B2233]">Print receipt?</AlertDialogTitle>
-          <AlertDialogDescription className="text-[12px] text-[#565D70]">
+          <AlertDialogTitle className="text-[14px] font-bold text-tl-ink">Print receipt?</AlertDialogTitle>
+          <AlertDialogDescription className="text-[12px] text-tl-soft">
             This is exactly what will print. Confirm to send it to the printer.
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <div className="flex justify-center rounded-[6px] border border-[#DDD8CC] bg-[#F1EEE6] p-3">
+        <div className="flex justify-center rounded-[6px] border border-tl-edge bg-tl-tint p-3">
           <div style={{ width: PAGE_WIDTH * scale, height: PAGE_HEIGHT * scale }}>
             <iframe
               title="Receipt preview"

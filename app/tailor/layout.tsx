@@ -25,7 +25,7 @@ export default function TailorModuleLayout({ children }: { children: ReactNode }
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="min-h-screen font-[family-name:var(--font-inter)]">{children}</div>
+      <div data-theme="tailor" className="min-h-screen font-[family-name:var(--font-inter)]">{children}</div>
       {!isLoginPage && <TailorSessionGuard />}
     </QueryClientProvider>
   )

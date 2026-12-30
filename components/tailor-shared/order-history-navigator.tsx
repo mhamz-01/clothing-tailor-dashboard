@@ -13,11 +13,11 @@ import type { HistoryOrder, MeasurementHistory, OrderHistoryActions } from "@/ty
 
 const MAX_NAMES = 3
 
-// The title bar's own lettering and navy tones, so the controls read as part of it.
+// The title bar's own lettering and tones, so the controls read as part of it.
 const barText = "text-[12px] font-bold tracking-[0.06em] uppercase"
 // Buttons don't inherit letter case or spacing, so they carry the lettering themselves.
 const barButton =
-  `${barText} cursor-pointer text-[#C3CADB] transition-colors outline-none hover:bg-[#3A4A70] hover:text-white focus-visible:bg-[#3A4A70] focus-visible:text-white`
+  `${barText} cursor-pointer text-tl-on-bar transition-colors outline-none hover:bg-tl-main hover:text-white focus-visible:bg-tl-main focus-visible:text-white`
 
 interface OrderHistoryNavigatorProps {
   history: MeasurementHistory
@@ -45,8 +45,8 @@ function StepButton({ direction, target, onStep }: { direction: "previous" | "fo
         "flex h-full w-[112px] shrink-0 items-center justify-center gap-1.5 rounded-[4px] border transition-colors outline-none",
         // Gold, unlike anything else in the bar: these are the two buttons used over and over.
         target
-          ? "cursor-pointer border-[#E8C27A] bg-[#E8C27A] text-[#1F2A44] hover:border-[#F5DCA8] hover:bg-[#F5DCA8] focus-visible:border-white focus-visible:bg-[#F5DCA8] active:bg-[#D9AE5C]"
-          : "cursor-default border-[#4C5A80] text-[#C3CADB]/45"
+          ? "cursor-pointer border-tl-accent bg-tl-accent text-tl-accent-ink hover:border-tl-accent-hover hover:bg-tl-accent-hover focus-visible:border-white focus-visible:bg-tl-accent-hover active:bg-tl-accent"
+          : "cursor-default border-tl-bar-line text-tl-on-bar/45"
       )}
     >
       {isPrevious && <ChevronLeft className="size-4" />}
@@ -67,8 +67,8 @@ function DetailsButton({ open = false, onClick }: { open?: boolean; onClick?: ()
       onClick={onClick}
       className={cn(
         barButton,
-        "flex h-full items-center gap-1 rounded-[4px] border border-[#4C5A80] bg-[#2A3A5E] px-2.5 disabled:pointer-events-none disabled:text-[#C3CADB]/40",
-        open && "border-[#C3CADB] bg-[#3A4A70] text-white"
+        "flex h-full items-center gap-1 rounded-[4px] border border-tl-bar-line bg-tl-bar-raised px-2.5 disabled:pointer-events-none disabled:text-tl-on-bar/40",
+        open && "border-tl-on-bar bg-tl-main text-white"
       )}
     >
       Details
@@ -116,9 +116,9 @@ const COLUMNS: Column[] = [
 const cell = "h-8 px-2.5"
 
 function Differences({ names }: { names: string[] }) {
-  if (names.length === 0) return <span className="text-[#565D70]">Same</span>
+  if (names.length === 0) return <span className="text-tl-soft">Same</span>
   return (
-    <span className="flex items-center gap-1.5 text-[#8A5A0B]" title={names.join("، ")}>
+    <span className="flex items-center gap-1.5 text-tl-warn" title={names.join("، ")}>
       <b className="font-[family-name:var(--font-naskh)] text-[15px] leading-none" dir="rtl">
         {names.slice(0, MAX_NAMES).join("، ")}
       </b>
@@ -140,10 +140,10 @@ function OrderDetails({ orders, recordNo, changedNames, onPick }: OrderDetailsPr
   return (
     <div
       tabIndex={-1}
-      className="absolute top-full right-0 mt-2 max-h-[300px] w-max origin-top-right animate-in overflow-y-auto rounded-[5px] border border-[#6A6F7E] bg-white shadow-[0_8px_24px_rgba(15,22,38,0.28)] outline-none duration-200 ease-out fade-in-0 slide-in-from-top-2 motion-reduce:animate-none"
+      className="absolute top-full right-0 mt-2 max-h-[300px] w-max origin-top-right animate-in overflow-y-auto rounded-[5px] border border-tl-line bg-tl-field shadow-[0_8px_24px_rgba(6,46,47,0.28)] outline-none duration-200 ease-out fade-in-0 slide-in-from-top-2 motion-reduce:animate-none"
     >
-      <table className="text-[14px] font-medium tracking-normal text-[#1B2233] normal-case tabular-nums">
-        <thead className="sticky top-0 bg-[#F1EEE6] text-[#444C60]">
+      <table className="text-[14px] font-medium tracking-normal text-tl-ink normal-case tabular-nums">
+        <thead className="sticky top-0 bg-tl-tint text-tl-soft">
           <tr>
             {COLUMNS.map(({ label, align }) => (
               <th key={label} className={cn(cell, "font-semibold", align === "right" ? "text-right" : "text-left")}>
@@ -166,8 +166,8 @@ function OrderDetails({ orders, recordNo, changedNames, onPick }: OrderDetailsPr
                 onClick={() => onPick(entry)}
                 onKeyDown={(e) => e.key === "Enter" && onPick(entry)}
                 className={cn(
-                  "cursor-pointer border-t border-[#E9E4D8] outline-none hover:bg-[#E3E8F3] focus-visible:bg-[#E3E8F3]",
-                  isCurrent && "bg-[#FBEFD5]"
+                  "cursor-pointer border-t border-tl-rule outline-none hover:bg-tl-tint focus-visible:bg-tl-tint",
+                  isCurrent && "bg-tl-warn-soft"
                 )}
               >
                 {COLUMNS.map(({ label, align, bold, value }) => (
@@ -177,7 +177,7 @@ function OrderDetails({ orders, recordNo, changedNames, onPick }: OrderDetailsPr
                       cell,
                       align === "right" && "text-right",
                       bold && "font-bold",
-                      label === "Balance" && balanceAmt > 0 && "text-[#A12B1D]"
+                      label === "Balance" && balanceAmt > 0 && "text-tl-danger"
                     )}
                   >
                     {value(entry.summary)}
@@ -185,7 +185,7 @@ function OrderDetails({ orders, recordNo, changedNames, onPick }: OrderDetailsPr
                 ))}
                 <td className={cell}>
                   {index === 0 ? (
-                    <span className="font-bold text-[#1E6B45]">Latest</span>
+                    <span className="font-bold text-tl-ok">Latest</span>
                   ) : (
                     <Differences names={changedNames(entry, orders[0])} />
                   )}
@@ -206,7 +206,7 @@ function Navigator({ history, recordNo, actions, open }: OrderHistoryNavigatorPr
   const [pending, setPending] = useState<HistoryOrder | null>(null)
   const [detailsOpen, setDetailsOpen] = useState(false)
 
-  if (orders.length === 0) return <span className="px-2.5 text-[#C3CADB]">No previous orders on this sheet</span>
+  if (orders.length === 0) return <span className="px-2.5 text-tl-on-bar">No previous orders on this sheet</span>
 
   // By Record No. rather than list position, so stepping also works from a new
   // sheet or from a record older than the ones listed.
@@ -278,8 +278,8 @@ export function OrderHistoryNavigator(props: OrderHistoryNavigatorProps) {
           inert={!isOpen}
           className={cn(
             barText,
-            // The shared load-error text is dark red; lighten it for the navy bar.
-            "flex h-6 items-center whitespace-nowrap [&_[role=alert]]:text-[12px] [&_[role=alert]]:text-[#FFC9C2] transition-[opacity,translate] duration-200 ease-out motion-reduce:transition-none starting:translate-x-6 starting:opacity-0",
+            // The shared load-error text is dark red; lighten it for the dark bar.
+            "flex h-7 items-center whitespace-nowrap [&_[role=alert]]:text-[12px] [&_[role=alert]]:text-[#FFC9C2] transition-[opacity,translate] duration-200 ease-out motion-reduce:transition-none starting:translate-x-6 starting:opacity-0",
             !isOpen && "translate-x-6 opacity-0 duration-150 ease-in"
           )}
         >
@@ -300,8 +300,8 @@ export function OrderHistoryNavigator(props: OrderHistoryNavigatorProps) {
         className={cn(
           barButton,
           // z-10: the controls slide out from behind it.
-          "relative z-10 flex h-6 items-center gap-1.5 rounded-[4px] border border-[#4C5A80] bg-[#2A3A5E] px-2.5 disabled:pointer-events-none disabled:border-[#33415F] disabled:bg-transparent disabled:text-[#C3CADB]/50",
-          isOpen && "border-[#C3CADB] bg-[#3A4A70] text-white"
+          "relative z-10 flex h-7 items-center gap-1.5 rounded-[4px] border border-tl-bar-line bg-tl-bar-raised px-2.5 disabled:pointer-events-none disabled:border-tl-bar-line disabled:bg-transparent disabled:text-tl-on-bar/50",
+          isOpen && "border-tl-on-bar bg-tl-main text-white"
         )}
       >
         <Icon className="size-3.5" />

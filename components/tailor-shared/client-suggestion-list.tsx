@@ -33,10 +33,10 @@ export function ClientSuggestionList({ clients, isLoading, isError, activeIndex,
     <div
       // Keeps focus in the input, so its blur doesn't close the list before the click lands.
       onMouseDown={(e) => e.preventDefault()}
-      className="absolute top-full left-0 z-30 mt-1 max-h-[280px] w-full min-w-[420px] overflow-y-auto rounded-[5px] border border-[#6A6F7E] bg-white shadow-[0_8px_24px_rgba(15,22,38,0.28)]"
+      className="absolute top-full left-0 z-30 mt-1 max-h-[280px] w-full min-w-[420px] overflow-y-auto rounded-[5px] border border-tl-line bg-tl-field shadow-[0_8px_24px_rgba(6,46,47,0.28)]"
     >
       {message ? (
-        <p role="status" className="px-3 py-2 text-[14px] font-medium text-[#444C60]">
+        <p role="status" className="px-3 py-2 text-[14px] font-medium text-tl-soft">
           {message}
         </p>
       ) : (
@@ -49,13 +49,13 @@ export function ClientSuggestionList({ clients, isLoading, isError, activeIndex,
               aria-selected={index === activeIndex}
               onClick={() => onSelect(client)}
               className={cn(
-                "grid cursor-pointer grid-cols-[72px_1fr_auto] items-center gap-3 border-b border-[#E9E4D8] px-3 py-2 text-[15px] text-[#1B2233] last:border-b-0 hover:bg-[#F1EEE6]",
-                index === activeIndex && "bg-[#E3DCCB] hover:bg-[#E3DCCB]"
+                "grid cursor-pointer grid-cols-[72px_1fr_auto] items-center gap-3 border-b border-tl-rule px-3 py-2 text-[15px] text-tl-ink last:border-b-0 hover:bg-tl-tint",
+                index === activeIndex && "bg-tl-tint hover:bg-tl-tint"
               )}
             >
               <span className="font-bold whitespace-nowrap">{client.clientNo}</span>
               <span className="truncate font-medium">{client.clientName}</span>
-              <span className="whitespace-nowrap tabular-nums text-[#444C60]">{client.phoneNo}</span>
+              <span className="whitespace-nowrap tabular-nums text-tl-soft">{client.phoneNo}</span>
             </li>
           ))}
         </ul>

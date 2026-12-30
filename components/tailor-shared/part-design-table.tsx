@@ -1,4 +1,5 @@
 import { Fragment, useState } from "react"
+import { PANEL_CLASS, PanelHeading } from "@/components/tailor-shared/panel"
 import { PartDesignPickerModal } from "@/components/tailor-shared/part-design-picker-modal"
 import { Input } from "@/components/ui/input"
 import { designFromTyped, designLabel } from "@/lib/constants/shalwar-kameez"
@@ -31,15 +32,16 @@ export function PartDesignTable({ rows, onSizeChange, fiveButtonsItem }: PartDes
   const modalRow = modalIndex !== null ? rows[modalIndex] : null
 
   return (
-    <div className="shrink-0 rounded-lg border border-[#857F70] bg-white p-[9px] shadow-[0_1px_3px_rgba(31,42,68,0.12)]">
+    <div className={cn(PANEL_CLASS, "shrink-0")}>
+      <PanelHeading en="Part designs" ur="حصے" />
       <div
-        className="grid grid-cols-[1fr_1fr_1fr_72px] items-center gap-x-1.5 gap-y-[5px]"
+        className="grid grid-cols-[1fr_1fr_1fr_72px] items-center gap-x-1.5 gap-y-[5px] p-[9px] pt-1.5"
         data-nav-container
         onKeyDown={handleGridArrowKeyDown}
       >
-        <div className="text-center text-[13px] font-bold tracking-[0.05em] text-[#444C60] uppercase">Design #</div>
-        <div className="text-center text-[13px] font-bold tracking-[0.05em] text-[#444C60] uppercase">Size 1</div>
-        <div className="text-center text-[13px] font-bold tracking-[0.05em] text-[#444C60] uppercase">Size 2</div>
+        <div className="text-center text-[15px] font-extrabold text-tl-bar">Design #</div>
+        <div className="text-center text-[15px] font-extrabold text-tl-bar">Size 1</div>
+        <div className="text-center text-[15px] font-extrabold text-tl-bar">Size 2</div>
         <div />
 
         {rows.map((row, index) => (
@@ -74,7 +76,7 @@ export function PartDesignTable({ rows, onSizeChange, fiveButtonsItem }: PartDes
               type="button"
               onClick={() => setModalIndex(index)}
               dir="rtl"
-              className="flex h-[30px] items-center justify-center rounded-[3px] border border-[#1F2A44] bg-white font-[family-name:var(--font-naskh)] text-[18px] font-bold whitespace-nowrap text-[#1B2233]"
+              className="flex h-[30px] items-center justify-center cursor-pointer rounded-[5px] bg-tl-main font-[family-name:var(--font-naskh)] text-[18px] font-bold whitespace-nowrap text-white outline-none hover:bg-tl-main-hover focus-visible:ring-[3px] focus-visible:ring-tl-accent"
               data-nav-row={index}
               data-nav-col={3}
             >

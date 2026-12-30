@@ -17,10 +17,10 @@ export default function TailorPortalLayout({ children }: { children: ReactNode }
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F4EF]">
+    <div className="min-h-screen bg-linear-160 from-tl-page to-tl-page-end">
       <button
         onClick={handleLogout}
-        className="fixed top-4 right-4 z-10 flex items-center gap-1.5 rounded-full border border-[#DDD8CC] bg-white px-3 py-1.5 text-xs font-medium text-[#5B6377] shadow-sm hover:border-[#B08D57] hover:text-[#1F2A44]"
+        className="fixed top-4 right-4 z-10 flex items-center gap-1.5 rounded-full border border-tl-edge bg-tl-field px-3 py-1.5 text-xs font-bold text-tl-bar shadow-sm hover:border-tl-main hover:text-tl-bar"
       >
         <LogOut className="size-3.5" />
         Logout

@@ -44,7 +44,7 @@ function PageIcon({ choice, x = 0 }: { choice: "sheet" | "receipt"; x?: number }
 
 function ChoiceIcon({ choice }: { choice: PrintChoice }) {
   return (
-    <svg aria-hidden width={choice === "both" ? 54 : 24} height="32" viewBox={choice === "both" ? "0 0 54 32" : "0 0 24 32"} fill="none" stroke="#1F2A44" strokeWidth="1.5">
+    <svg aria-hidden width={choice === "both" ? 54 : 24} height="32" viewBox={choice === "both" ? "0 0 54 32" : "0 0 24 32"} fill="none" stroke="var(--color-tl-bar)" strokeWidth="1.5">
       <PageIcon choice={choice === "receipt" ? "receipt" : "sheet"} />
       {choice === "both" && <PageIcon choice="receipt" x={30} />}
     </svg>
@@ -56,9 +56,9 @@ function ChoiceIcon({ choice }: { choice: PrintChoice }) {
 export function PrintSaveDialog({ open, saved, choice, onChoose, newOrder, onCancel, onPrintOnly, onSaveAndPrint }: PrintSaveDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={(next) => !next && onCancel()}>
-      <AlertDialogContent className="w-full max-w-md gap-4 rounded-[10px] border border-[#DDD8CC] bg-white p-5 shadow-xl">
+      <AlertDialogContent className="w-full max-w-md gap-4 rounded-[10px] border border-tl-edge bg-tl-panel p-5 shadow-xl">
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-[16px] font-bold text-[#1B2233]">What do you want to print?</AlertDialogTitle>
+          <AlertDialogTitle className="text-[16px] font-bold text-tl-ink">What do you want to print?</AlertDialogTitle>
           <AlertDialogDescription className="sr-only">Choose the order sheet, the receipt or both.</AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -66,18 +66,18 @@ export function PrintSaveDialog({ open, saved, choice, onChoose, newOrder, onCan
           {CHOICES.map((option) => (
             <label
               key={option.value}
-              className="flex cursor-pointer flex-col items-center rounded-[8px] border-2 border-[#DDD8CC] px-2 py-3 text-center hover:bg-[#F7F5EF] has-checked:border-[#1F2A44] has-checked:bg-[#E8EDF7] has-focus-visible:ring-2 has-focus-visible:ring-[#1F2A44]/40"
+              className="flex cursor-pointer flex-col items-center rounded-[8px] border-2 border-tl-edge px-2 py-3 text-center hover:bg-tl-tint has-checked:border-tl-main has-checked:bg-tl-tint has-focus-visible:ring-2 has-focus-visible:ring-tl-main/40"
             >
               <input type="radio" name="print-choice" value={option.value} checked={choice === option.value} onChange={() => onChoose(option.value)} autoFocus={choice === option.value} className="sr-only" />
               <ChoiceIcon choice={option.value} />
-              <span className="mt-2 text-[14px] font-bold text-[#1B2233]">{option.label}</span>
-              <span className="text-[12px] text-[#565D70]">{option.hint}</span>
+              <span className="mt-2 text-[14px] font-bold text-tl-ink">{option.label}</span>
+              <span className="text-[12px] text-tl-soft">{option.hint}</span>
             </label>
           ))}
         </div>
 
         {!saved && (
-          <p className="text-[13px] text-[#565D70]">
+          <p className="text-[13px] text-tl-soft">
             {newOrder
               ? `Record ${newOrder.openedRecordNo} stays as it is. If you save, the sheet is saved as a new order:`
               : "This order isn't saved yet. Saving adds it as a new record."}

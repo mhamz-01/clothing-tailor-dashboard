@@ -48,9 +48,9 @@ function SettingsHeader({ children }: { children?: ReactNode }) {
   return (
     <header className="flex flex-wrap items-center gap-x-4 gap-y-3 pr-28 min-[1370px]:pr-0">
       <BackButton href="/tailor/categories" />
-      <h1 className="flex flex-wrap items-baseline gap-x-3 text-xl font-bold text-[#1F2A44]">
+      <h1 className="flex flex-wrap items-baseline gap-x-3 text-xl font-bold text-tl-bar">
         Pricing Settings
-        <span dir="rtl" className="font-[family-name:var(--font-naskh)] text-base font-semibold text-[#5B6377]">قیمتوں کی ترتیبات</span>
+        <span dir="rtl" className="font-[family-name:var(--font-naskh)] text-base font-semibold text-tl-soft">قیمتوں کی ترتیبات</span>
       </h1>
       <div className="ml-auto flex items-center gap-3">{children}</div>
     </header>
@@ -75,9 +75,9 @@ function SettingsSkeleton() {
 
 function SettingsCard({ title, hint, className, children }: { title: string; hint: string; className?: string; children: ReactNode }) {
   return (
-    <section className={cn("rounded-xl border border-[#DDD8CC] bg-white p-5 shadow-sm", className)}>
-      <h2 className="text-base font-bold text-[#1F2A44]">{title}</h2>
-      <p className="mt-0.5 mb-4 text-[13px] text-[#5B6377]">{hint}</p>
+    <section className={cn("rounded-xl border border-tl-edge bg-tl-panel p-5 shadow-sm", className)}>
+      <h2 className="text-base font-bold text-tl-bar">{title}</h2>
+      <p className="mt-0.5 mb-4 text-[13px] text-tl-soft">{hint}</p>
       {children}
     </section>
   )
@@ -95,11 +95,11 @@ interface NumberFieldProps {
 function NumberField({ id, label, value, onChange, unit = "Rs", urdu = false }: NumberFieldProps) {
   return (
     <div className="flex flex-col gap-1">
-      <Label htmlFor={id} dir="auto" className={urdu ? "font-[family-name:var(--font-naskh)] text-[15px] font-bold text-[#1F2A44]" : "text-[13px] font-semibold text-[#3D4660]"}>
+      <Label htmlFor={id} dir="auto" className={urdu ? "font-[family-name:var(--font-naskh)] text-[15px] font-bold text-tl-bar" : "text-[13px] font-semibold text-tl-bar"}>
         {label}
       </Label>
       <div className="relative">
-        <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[13px] text-[#6B7285]">{unit}</span>
+        <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[13px] text-tl-soft">{unit}</span>
         <Input
           id={id}
           type="number"
@@ -107,7 +107,7 @@ function NumberField({ id, label, value, onChange, unit = "Rs", urdu = false }: 
           step="any"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className={cn("h-10 border-[#CFC9BA] bg-white text-right font-semibold tabular-nums", unit.length > 2 ? "pl-14" : "pl-10")}
+          className={cn("h-10 border-tl-edge bg-tl-field text-right font-semibold tabular-nums", unit.length > 2 ? "pl-14" : "pl-10")}
         />
       </div>
     </div>
@@ -179,11 +179,11 @@ function SettingsForm({ buttonPrices, pricingSettings, garmentPrices }: Settings
     <form onSubmit={handleSave} className={PAGE}>
       <SettingsHeader>
         {status && (
-          <span role="status" className={cn("text-sm font-semibold", status.kind === "success" ? "text-emerald-700" : "text-red-600")}>
+          <span role="status" className={cn("text-sm font-semibold", status.kind === "success" ? "text-tl-ok" : "text-tl-danger")}>
             {status.message}
           </span>
         )}
-        <Button type="submit" disabled={isSaving} className="h-10 bg-[#1F2A44] px-5 text-sm font-bold text-white hover:bg-[#2A3A5E]">
+        <Button type="submit" disabled={isSaving} className="h-10 bg-tl-main px-5 text-sm font-bold text-white hover:bg-tl-main-hover">
           {isSaving ? "Saving…" : "Save Settings"}
         </Button>
       </SettingsHeader>

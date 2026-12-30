@@ -59,16 +59,16 @@ export function TailorSessionGuard() {
 
   return (
     <AlertDialog open={secondsLeft !== null}>
-      <AlertDialogContent className="w-full max-w-md gap-3 rounded-[10px] border border-[#DDD8CC] bg-white p-5 shadow-xl">
+      <AlertDialogContent className="w-full max-w-md gap-3 rounded-[10px] border border-tl-edge bg-tl-panel p-5 shadow-xl">
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-[16px] font-bold text-[#1B2233]">Are you still there?</AlertDialogTitle>
-          <AlertDialogDescription className="text-[13px] text-[#565D70]">
-            You will be signed out in <b className="tabular-nums text-[#A12B1D]">{secondsLeft}</b> seconds because nothing has been
+          <AlertDialogTitle className="text-[16px] font-bold text-tl-ink">Are you still there?</AlertDialogTitle>
+          <AlertDialogDescription className="text-[13px] text-tl-soft">
+            You will be signed out in <b className="tabular-nums text-tl-danger">{secondsLeft}</b> seconds because nothing has been
             touched for a while. Anything not saved on this page will be lost.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <Button type="button" className="h-9 bg-[#1F2A44] text-white hover:bg-[#2A3A5E]" onClick={recordActivity}>
+          <Button type="button" className="h-9 bg-tl-main text-white hover:bg-tl-main-hover" onClick={recordActivity}>
             Stay signed in
           </Button>
         </AlertDialogFooter>

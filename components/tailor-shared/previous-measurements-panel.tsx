@@ -12,7 +12,7 @@ interface PreviousMeasurementsPanelProps {
   onClose: () => void
 }
 
-const CHANGED_CLASS = "border-[#C98A1B] bg-[#FBEFD5] font-bold"
+const CHANGED_CLASS = "border-tl-warn bg-tl-accent-hover font-bold"
 
 // Read-only copy of the measurements panel holding the order picked from its
 // history icon. It opens over the options panel, right beside the live measurements,
@@ -25,25 +25,26 @@ export function PreviousMeasurementsPanel({ previous, onClose }: PreviousMeasure
   return (
     <section
       aria-label="Previous measurements"
-      className="absolute inset-y-0 left-full z-20 ml-1 flex w-full animate-in flex-col gap-1.5 rounded-lg border-2 border-[#1F2A44] bg-[#F7F4EC] p-2 shadow-[0_10px_28px_rgba(15,22,38,0.35)] duration-200 ease-out fade-in-0 slide-in-from-left-6 motion-reduce:animate-none"
+      className="absolute inset-y-0 left-full z-20 ml-1 flex w-full animate-in flex-col rounded-xl border border-tl-main bg-tl-warn-soft shadow-[0_10px_28px_rgba(6,46,47,0.35)] duration-200 ease-out fade-in-0 slide-in-from-left-6 motion-reduce:animate-none"
     >
-      <div className="flex items-center justify-between border-b border-[#D9D4C6] pb-[5px]">
-        {/* Same line height as the live panel's heading, so the rows below line up. */}
-        <span className="text-[12px] leading-[19.5px] font-bold whitespace-nowrap text-[#1F2A44]">
+      <div className="flex h-[30px] shrink-0 items-center justify-between rounded-t-[11px] bg-tl-bar px-3 text-white">
+        {/* Same height as the live panel's heading, so the rows below line up. */}
+        <span className="text-[13px] font-bold whitespace-nowrap">
           {formatDueDate(previous.bookDate)}
-          <span className="ml-2 text-[11px] font-semibold text-[#444C60]">Record {previous.recordNo}</span>
+          <span className="ml-2 text-[12px] font-semibold text-tl-on-bar">Record {previous.recordNo}</span>
         </span>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close previous measurements"
           title="Close"
-          className="-my-1 flex size-6 cursor-pointer items-center justify-center rounded text-[#444C60] hover:bg-[#E3DCCB] hover:text-[#1F2A44]"
+          className="-my-1 flex size-6 cursor-pointer items-center justify-center rounded text-white hover:bg-white/20"
         >
           <X className="size-4" />
         </button>
       </div>
 
+      <div className="flex min-h-0 flex-1 flex-col gap-1.5 p-[9px]">
       {previous.rows.map((row) => (
         <div
           key={row.key}
@@ -60,12 +61,12 @@ export function PreviousMeasurementsPanel({ previous, onClose }: PreviousMeasure
               value={box.previous}
               placeholder="—"
               aria-label={`Previous ${row.ur ?? "extra"}`}
-              className={cn(FIELD_CLASS, "h-[23px]", isMeasurementChanged(box.previous, box.current) && CHANGED_CLASS)}
+              className={cn(FIELD_CLASS, "h-7", isMeasurementChanged(box.previous, box.current) && CHANGED_CLASS)}
             />
           ))}
           {row.ur && (
             <span
-              className="font-[family-name:var(--font-naskh)] text-right text-[20px] font-bold whitespace-nowrap text-[#1B2233]"
+              className="font-[family-name:var(--font-naskh)] text-right text-[22px] leading-[28px] font-bold whitespace-nowrap text-tl-bar"
               dir="rtl"
             >
               {row.ur}
@@ -82,6 +83,7 @@ export function PreviousMeasurementsPanel({ previous, onClose }: PreviousMeasure
         aria-label="Previous note"
         className={cn(FIELD_CLASS, "min-h-11 flex-1 resize-none", previous.note.trim() !== previous.currentNote.trim() && CHANGED_CLASS)}
       />
+      </div>
     </section>
   )
 }

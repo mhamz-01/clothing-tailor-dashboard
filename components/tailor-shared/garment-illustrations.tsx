@@ -6,9 +6,8 @@ import type { ReactNode } from "react"
 
 export type GarmentIllustrationKey = "shalwar-kameez" | "waistcoat" | "pant" | "shirt" | "coat"
 
-const STROKE = "#1F2A44"
-const FILL = "#E6EBF5"
-const FILL_ALT = "#CBD5EA"
+const STROKE = "var(--color-tl-bar)"
+const FILL = "#FFFFFF"
 
 function Frame({ children }: { children: ReactNode }) {
   return (
@@ -37,14 +36,14 @@ const ILLUSTRATIONS: Record<GarmentIllustrationKey, ReactNode> = {
   // slits) over wide pleated shalwar that narrows to an ankle cuff.
   "shalwar-kameez": (
     <Frame>
-      <path d="M32 82 L36 116 H56 L60 94 L64 116 H84 L88 82 Z" fill={FILL_ALT} />
+      <path d="M32 82 L36 116 H56 L60 94 L64 116 H84 L88 82 Z" fill={FILL} />
       <path d="M60 94 V82" />
       <path d="M44 88 L45 108 M51 88 L51 108 M76 88 L75 108 M69 88 L69 108" strokeWidth="1.4" />
       <path d="M36.6 110 H56 M64 110 H83.4" />
       <path d="M47 6 L31 12 L13 62 L26 68 L35 40 L29 86 Q60 93 91 86 L85 40 L94 68 L107 62 L89 12 L73 6 Q60 14 47 6 Z" fill={FILL} />
       <path d="M29 86 L31 68 M91 86 L89 68" />
       <path d="M30 81 Q60 88 90 81" />
-      <path d="M47 6 L38 15 L52 27 L60 19 L68 27 L82 15 L73 6 Q60 14 47 6 Z" fill={FILL_ALT} />
+      <path d="M47 6 L38 15 L52 27 L60 19 L68 27 L82 15 L73 6 Q60 14 47 6 Z" fill={FILL} />
       <path d="M60 19 V56" />
       <Button cx={60} cy={32} />
       <Button cx={60} cy={41} />
@@ -80,7 +79,7 @@ const ILLUSTRATIONS: Record<GarmentIllustrationKey, ReactNode> = {
   shirt: (
     <Frame>
       <path d="M42 14 L22 24 L8 70 L26 76 L34 54 V108 H86 V54 L94 76 L112 70 L98 24 L78 14 Q60 26 42 14 Z" fill={FILL} />
-      <path d="M42 14 L52 32 L60 24 L68 32 L78 14" fill={FILL_ALT} />
+      <path d="M42 14 L52 32 L60 24 L68 32 L78 14" fill={FILL} />
       <path d="M60 24 V108" />
       <Button cx={60} cy={44} />
       <Button cx={60} cy={60} />
@@ -94,9 +93,9 @@ const ILLUSTRATIONS: Record<GarmentIllustrationKey, ReactNode> = {
   coat: (
     <Frame>
       <path d="M42 8 Q60 12 78 8 L98 16 L110 82 L95 84 L91 44 L92 110 H28 L29 44 L25 84 L10 82 L22 16 Z" fill={FILL} />
-      <path d="M47 9 L60 66 L73 9 Q60 14 47 9 Z" fill="#FFFFFF" />
-      <path d="M42 8 L52 24 L40 32 L58 62 L60 70 L47 9 Z" fill={FILL_ALT} />
-      <path d="M78 8 L68 24 L80 32 L62 62 L60 70 L73 9 Z" fill={FILL_ALT} />
+      <path d="M47 9 L60 66 L73 9 Q60 14 47 9 Z" fill="var(--color-tl-panel)" />
+      <path d="M42 8 L52 24 L40 32 L58 62 L60 70 L47 9 Z" fill={FILL} />
+      <path d="M78 8 L68 24 L80 32 L62 62 L60 70 L73 9 Z" fill={FILL} />
       <path d="M60 70 V110" />
       <Button cx={60} cy={80} />
       <Button cx={60} cy={94} />

@@ -57,12 +57,12 @@ interface ClientLookupSectionProps {
 // spec was dropped per client request.
 const VALIDATION_TONE: Record<ClientNoValidation["status"], string> = {
   idle: "",
-  checking: "text-[#444C60]",
-  ok: "text-[#1E6B45]",
-  invalid_format: "text-[#A12B1D]",
+  checking: "text-tl-soft",
+  ok: "text-tl-ok",
+  invalid_format: "text-tl-danger",
   // Existing client is informational, not an error -- their previous order
   // gets loaded into the form rather than blocking the save.
-  existing: "text-[#1E6B45]",
+  existing: "text-tl-ok",
 }
 
 export function ClientLookupSection({
@@ -217,7 +217,7 @@ export function ClientLookupSection({
           tabIndex={-1}
           value={formatDueDate(lastOrderDate || null)}
           aria-label="Last order date"
-          className={cn(field, "bg-[#F1EEE6] tabular-nums text-[#444C60]")}
+          className={cn(field, "bg-tl-tint tabular-nums text-tl-soft")}
         />
       </div>
 

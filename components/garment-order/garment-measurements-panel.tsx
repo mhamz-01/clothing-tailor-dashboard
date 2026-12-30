@@ -1,3 +1,4 @@
+import { PANEL_CLASS, PanelHeading } from "@/components/tailor-shared/panel"
 import { MeasurementHistoryButton } from "@/components/tailor-shared/measurement-history-button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -16,7 +17,7 @@ interface GarmentMeasurementsPanelProps {
   history: MeasurementHistory
 }
 
-const inputClass = cn(FIELD_CLASS, NO_SPINNER_CLASS, "h-[23px]")
+const inputClass = cn(FIELD_CLASS, NO_SPINNER_CLASS, "h-7")
 
 // Left column: one row per measurement of the garment (one value box, or two on
 // the Shirt sheet) with its Urdu name, then the Note box. Rows come straight
@@ -27,20 +28,15 @@ export function GarmentMeasurementsPanel({ measurements, values, onChange, note,
 
   return (
     <div
-      className="flex min-h-0 flex-col gap-1.5 rounded-lg border border-[#857F70] bg-white p-[9px] shadow-[0_1px_3px_rgba(31,42,68,0.12)]"
+      className={cn(PANEL_CLASS, "flex min-h-0 flex-col")}
       data-nav-container
       onKeyDown={handleGridArrowKeyDown}
     >
-      <div className="flex items-center justify-between border-b border-[#D9D4C6] pb-[5px]">
-        <div className="flex items-center gap-1">
-          <span className="text-[10px] font-bold tracking-[0.09em] text-[#444C60] uppercase">Measurements</span>
-          <MeasurementHistoryButton history={history} />
-        </div>
-        <span className="font-[family-name:var(--font-naskh)] text-[13px] font-bold text-[#444C60]" dir="rtl">
-          پیمائش
-        </span>
-      </div>
+      <PanelHeading en="Measurements" ur="پیمائش">
+        <MeasurementHistoryButton history={history} />
+      </PanelHeading>
 
+      <div className="flex min-h-0 flex-1 flex-col gap-1.5 p-[9px]">
       {measurements.map((measurement, index) => (
         <div key={measurement.column} className={cn("grid items-center gap-2", hasPairs ? "grid-cols-[1fr_1fr_84px]" : "grid-cols-[1fr_104px]")}>
           <Input
@@ -64,7 +60,7 @@ export function GarmentMeasurementsPanel({ measurements, values, onChange, note,
             />
           )}
           <label
-            className="font-[family-name:var(--font-naskh)] text-right text-[20px] font-bold whitespace-nowrap text-[#1B2233]"
+            className="font-[family-name:var(--font-naskh)] text-right text-[22px] leading-[28px] font-bold whitespace-nowrap text-tl-bar"
             dir="rtl"
           >
             {measurement.ur}
@@ -80,6 +76,7 @@ export function GarmentMeasurementsPanel({ measurements, values, onChange, note,
         data-nav-row={measurements.length}
         data-nav-col={0}
       />
+      </div>
     </div>
   )
 }

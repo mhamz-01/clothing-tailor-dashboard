@@ -259,13 +259,13 @@ export function AddClientModal({ open, onOpenChange, onAdd, onSelectExisting, on
   return (
     <>
       <AlertDialog open={open} onOpenChange={onOpenChange}>
-        <AlertDialogContent className="w-full max-w-4xl gap-5 rounded-[10px] border border-[#DDD8CC] bg-white p-6 shadow-xl">
+        <AlertDialogContent className="w-full max-w-4xl gap-5 rounded-[10px] border border-tl-edge bg-tl-panel p-6 shadow-xl">
           <AlertDialogHeader>
-            <div className="mb-1 flex size-10 items-center justify-center rounded-[6px] border border-[#DDD8CC] bg-[#F1EEE6]">
-              <UserPlus className="size-5 text-[#2A3550]" strokeWidth={2} />
+            <div className="mb-1 flex size-10 items-center justify-center rounded-[6px] border border-tl-edge bg-tl-tint">
+              <UserPlus className="size-5 text-tl-bar" strokeWidth={2} />
             </div>
-            <AlertDialogTitle className="text-[17px] font-bold text-[#1B2233]">Add Client</AlertDialogTitle>
-            <AlertDialogDescription className="text-[13px] text-[#565D70]">
+            <AlertDialogTitle className="text-[17px] font-bold text-tl-ink">Add Client</AlertDialogTitle>
+            <AlertDialogDescription className="text-[13px] text-tl-soft">
               Enter the client&apos;s details below. Finish a field to check if they&apos;re already on file.
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -273,7 +273,7 @@ export function AddClientModal({ open, onOpenChange, onAdd, onSelectExisting, on
           <div className="flex flex-col gap-5 sm:flex-row">
             <div className="flex flex-col gap-3.5 sm:w-72 sm:shrink-0">
               <div>
-                <Label className="mb-1 block text-[13px] font-bold text-[#1B2233]">Client ID</Label>
+                <Label className="mb-1 block text-[13px] font-bold text-tl-ink">Client ID</Label>
                 <ClientNoInput
                   value={fields.clientId}
                   onChange={(value) => updateField("clientId", value)}
@@ -287,7 +287,7 @@ export function AddClientModal({ open, onOpenChange, onAdd, onSelectExisting, on
               </div>
 
               <div>
-                <Label className="mb-1 block text-[13px] font-bold text-[#1B2233]">Client Name</Label>
+                <Label className="mb-1 block text-[13px] font-bold text-tl-ink">Client Name</Label>
                 <Input
                   ref={clientNameRef}
                   value={fields.clientName}
@@ -300,7 +300,7 @@ export function AddClientModal({ open, onOpenChange, onAdd, onSelectExisting, on
               </div>
 
               <div>
-                <Label className="mb-1 block text-[13px] font-bold text-[#1B2233]">Client Mobile</Label>
+                <Label className="mb-1 block text-[13px] font-bold text-tl-ink">Client Mobile</Label>
                 <Input
                   ref={clientMobileRef}
                   type="tel"
@@ -313,26 +313,26 @@ export function AddClientModal({ open, onOpenChange, onAdd, onSelectExisting, on
                 />
               </div>
 
-              {error && <span className="text-[12.5px] font-semibold text-[#A12B1D]">{error}</span>}
-              {successMsg && <span className="text-[12.5px] font-semibold text-[#1E6B45]">{successMsg}</span>}
+              {error && <span className="text-[12.5px] font-semibold text-tl-danger">{error}</span>}
+              {successMsg && <span className="text-[12.5px] font-semibold text-tl-ok">{successMsg}</span>}
             </div>
 
             <div
               className={cn(
                 "flex min-w-0 flex-1 flex-col gap-2 rounded-[6px] border p-3 sm:pl-4",
-                matches.length > 0 ? "border-[#f0dca3] bg-[#FBF6EA]" : "border-[#D9D4C6] bg-[#FBFAF6] sm:border-l-0",
+                matches.length > 0 ? "border-tl-edge bg-tl-warn-soft" : "border-tl-rule bg-tl-field sm:border-l-0",
               )}
             >
               <div
                 className={cn(
                   "flex items-center gap-1.5 text-[13px] font-semibold",
                   isSearching
-                    ? "text-[#565D70]"
+                    ? "text-tl-soft"
                     : matches.length > 0
-                      ? "text-[#7C5E28]"
+                      ? "text-tl-warn"
                       : hasSearched
-                        ? "text-[#1E6B45]"
-                        : "text-[#565D70]",
+                        ? "text-tl-ok"
+                        : "text-tl-soft",
                 )}
               >
                 {isSearching ? (
@@ -354,10 +354,10 @@ export function AddClientModal({ open, onOpenChange, onAdd, onSelectExisting, on
                   "Matching clients on file"
                 )}
               </div>
-              <div className="max-h-80 overflow-y-auto rounded-[5px] border border-[#e8d9a8] bg-white">
+              <div className="max-h-80 overflow-y-auto rounded-[5px] border border-tl-edge bg-tl-field">
                 <table className="w-full text-[13.5px]">
                   <thead>
-                    <tr className="bg-[#F1EEE6] text-left text-[#444C60]">
+                    <tr className="bg-tl-tint text-left text-tl-soft">
                       <th className="px-3 py-2 font-semibold">Client No.</th>
                       <th className="px-3 py-2 font-semibold">Name</th>
                       <th className="px-3 py-2 font-semibold">Phone</th>
@@ -370,7 +370,7 @@ export function AddClientModal({ open, onOpenChange, onAdd, onSelectExisting, on
                         <tr
                           key={client.clientId}
                           onClick={() => handleSelectMatch(client)}
-                          className="cursor-pointer border-t border-[#D9D4C6] hover:bg-[#F1EEE6]"
+                          className="cursor-pointer border-t border-tl-rule hover:bg-tl-tint"
                         >
                           <td className="px-3 py-2.5 font-medium whitespace-nowrap">{client.clientNo}</td>
                           <td className="px-3 py-2.5">{client.clientName}</td>
@@ -384,14 +384,14 @@ export function AddClientModal({ open, onOpenChange, onAdd, onSelectExisting, on
                               }
                               onClick={(e) => e.stopPropagation()}
                               aria-label={`Select ${client.clientNo} to delete`}
-                              className="size-4 accent-[#A12B1D]"
+                              className="size-4 accent-tl-danger"
                             />
                           </td>
                         </tr>
                       ))
                     ) : (
                       <tr>
-                        <td colSpan={4} className="px-3 py-4 text-center text-[#565D70]">
+                        <td colSpan={4} className="px-3 py-4 text-center text-tl-soft">
                           {isSearching ? "Searching…" : "No matches yet"}
                         </td>
                       </tr>
@@ -399,7 +399,7 @@ export function AddClientModal({ open, onOpenChange, onAdd, onSelectExisting, on
                   </tbody>
                 </table>
               </div>
-              <span className="text-[12px] text-[#7C5E28]">
+              <span className="text-[12px] text-tl-warn">
                 {matches.length > 0 ? "Tap a row to load them, or tick the box to delete." : " "}
               </span>
             </div>
@@ -419,10 +419,10 @@ export function AddClientModal({ open, onOpenChange, onAdd, onSelectExisting, on
                 variant="outline"
                 onClick={handleDelete}
                 className={cn(
-                  "h-10 border-[#A12B1D]",
+                  "h-10 border-tl-danger",
                   selectedForDelete
-                    ? "bg-[#A12B1D] text-white hover:bg-[#862317] hover:text-white"
-                    : "bg-[#FBECEA] text-[#A12B1D] hover:bg-[#F5D9D5] hover:text-[#A12B1D]"
+                    ? "bg-tl-danger text-white hover:bg-tl-danger hover:text-white"
+                    : "bg-tl-danger-soft text-tl-danger hover:bg-tl-danger-soft hover:text-tl-danger"
                 )}
               >
                 {selectedForDelete ? `Delete ${selectedForDelete.clientNo}` : "Delete"}
@@ -433,15 +433,15 @@ export function AddClientModal({ open, onOpenChange, onAdd, onSelectExisting, on
       </AlertDialog>
 
       <AlertDialog open={pendingDelete !== null} onOpenChange={(next) => !next && setPendingDelete(null)}>
-        <AlertDialogContent className="w-full max-w-sm gap-3 rounded-[10px] border border-[#DDD8CC] bg-white p-5 shadow-xl">
+        <AlertDialogContent className="w-full max-w-sm gap-3 rounded-[10px] border border-tl-edge bg-tl-panel p-5 shadow-xl">
           {pendingDelete && (
             <>
               <AlertDialogHeader>
-                <div className="mb-1 flex size-8 items-center justify-center rounded-[6px] border border-[#f3c6c6] bg-[#fdecec]">
-                  <Trash2 className="size-4 text-[#A12B1D]" strokeWidth={2} />
+                <div className="mb-1 flex size-8 items-center justify-center rounded-[6px] border border-tl-danger bg-tl-danger-soft">
+                  <Trash2 className="size-4 text-tl-danger" strokeWidth={2} />
                 </div>
-                <AlertDialogTitle className="text-[14px] font-bold text-[#1B2233]">Delete client?</AlertDialogTitle>
-                <AlertDialogDescription className="text-[12px] text-[#565D70]">
+                <AlertDialogTitle className="text-[14px] font-bold text-tl-ink">Delete client?</AlertDialogTitle>
+                <AlertDialogDescription className="text-[12px] text-tl-soft">
                   {pendingDelete.clientNo} — {pendingDelete.clientName} and all of their orders, measurements, and style
                   choices will be permanently removed. This can&apos;t be undone.
                 </AlertDialogDescription>

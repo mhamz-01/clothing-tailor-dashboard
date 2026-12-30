@@ -85,8 +85,8 @@ export function ChangePasswordModal({ open, onOpenChange, username, onUsernameCh
             />
           </div>
 
-          {error && <p className="text-xs text-red-500">{error}</p>}
-          {success && <p className="text-xs text-emerald-600">Password updated successfully.</p>}
+          {error && <p className="text-xs text-tl-danger">{error}</p>}
+          {success && <p className="text-xs text-tl-ok">Password updated successfully.</p>}
 
           <AlertDialogFooter className="mt-1 gap-2">
             <Button type="button" variant="outline" onClick={() => handleOpenChange(false)} className="h-10">

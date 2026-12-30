@@ -5,6 +5,39 @@
 @custom-variant dark (&:is(.dark *));
 
 
+/* Tailor module palette: soft sage and teal, one amber accent. Every colour in
+   app/tailor and the order sheets comes from here (bg-tl-panel, text-tl-ink, ...).
+   Text pairs meet WCAG AA (4.5:1), field borders 3:1; keep that when changing one.
+   Printed sheets are separate and stay black on white. */
+@theme {
+  --color-tl-bar: #0B4B4C; /* title bar, and labels on panels */
+  --color-tl-bar-raised: #17605F; /* controls sitting on the bar */
+  --color-tl-bar-line: #3F8583;
+  --color-tl-on-bar: #CFE6E1;
+  --color-tl-head: #0F6263; /* panel headings */
+  --color-tl-main: #0F6F6F; /* buttons and selected options */
+  --color-tl-main-hover: #0B5A5B;
+  --color-tl-page: #C3DFD8;
+  --color-tl-page-end: #A9CFC8;
+  --color-tl-panel: #DDEEE9;
+  --color-tl-tint: #CBE3DC; /* row headings, read-only fields, hover */
+  --color-tl-field: #F3FAF7;
+  --color-tl-line: #547F7A; /* field borders */
+  --color-tl-edge: #8DB8B0; /* panel and option borders */
+  --color-tl-rule: #A9CBC4; /* dividers */
+  --color-tl-ink: #10201F;
+  --color-tl-soft: #365653; /* secondary text */
+  --color-tl-accent: #F5B344; /* Save, and the field being typed in */
+  --color-tl-accent-hover: #FFC766;
+  --color-tl-accent-ink: #2A1B00;
+  --color-tl-gold: #FFD58A; /* Urdu titles on the bar */
+  --color-tl-danger: #A12B1D;
+  --color-tl-danger-soft: #FBE6E2;
+  --color-tl-ok: #17613C;
+  --color-tl-warn: #744A08;
+  --color-tl-warn-soft: #FBEFD5;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -82,6 +115,27 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --loader-from: #2C4276;
+  --loader-mid: #1F2A44;
+  --loader-to: #0F1830;
+}
+
+/* Tailor pages only, so the admin dashboard keeps its own colours. Set on the root
+   because dialogs are portalled to <body>, outside the tailor layout. */
+:root:has([data-theme="tailor"]) {
+  --background: var(--color-tl-field);
+  --foreground: var(--color-tl-ink);
+  --primary: var(--color-tl-main);
+  --muted: var(--color-tl-tint);
+  --muted-foreground: var(--color-tl-soft);
+  --border: var(--color-tl-edge);
+  --input: var(--color-tl-line);
+  --ring: var(--color-tl-accent);
+  --destructive: var(--color-tl-danger);
+  --sk-base: var(--color-tl-tint);
+  --loader-from: #17605F;
+  --loader-mid: #0B4B4C;
+  --loader-to: #062E2F;
 }
 
 .dark {

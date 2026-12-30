@@ -42,24 +42,24 @@ export function ShalwarKameezForm() {
   const { screenRef, boardRef } = useFitBoard()
 
   return (
-    <div ref={screenRef} className="h-dvh w-full overflow-clip bg-[#EDE9DF]">
+    <div ref={screenRef} className="h-dvh w-full overflow-clip bg-tl-page-end">
       <div
         ref={boardRef}
-        className="relative flex h-[770px] w-[1610px] origin-top-left flex-col overflow-hidden bg-[#EDE9DF]"
+        className="relative flex h-[770px] w-[1610px] origin-top-left flex-col overflow-hidden bg-linear-160 from-tl-page to-tl-page-end"
       >
         {/* Title bar */}
         {/* z-30: the History details list paints over the client strip (z-20). */}
-        <div className="anim-fade-down relative z-30 flex h-8 flex-none items-center gap-2.5 border-b border-[#0F1626] bg-[#1F2A44] px-3 text-white">
-          <span className="font-[family-name:var(--font-naskh)] text-[14px] font-bold" dir="rtl">
+        <div className="anim-fade-down relative z-30 flex h-10 flex-none items-center gap-2.5 bg-tl-bar px-4 text-white">
+          <span className="font-[family-name:var(--font-naskh)] text-[20px] leading-none font-bold text-tl-gold" dir="rtl">
             شلوار قمیض
           </span>
-          <span className="h-3.5 w-px bg-[#C3CADB]" />
-          <span className="text-[12px] font-bold tracking-[0.06em] text-[#C3CADB] uppercase">Measurement &amp; Order Sheet</span>
+          <span className="h-3.5 w-px bg-tl-bar-line" />
+          <span className="text-[15px] font-bold text-white">Measurement &amp; Order Sheet</span>
           <div className="ml-auto">
             <OrderHistoryNavigator history={form.measurementHistory} recordNo={Number(state.recordNo) || null} actions={form.orderHistory} />
           </div>
-          <span className="h-3.5 w-px bg-[#C3CADB]" />
-          <span className="text-[12px] font-bold text-[#C3CADB]">
+          <span className="h-3.5 w-px bg-tl-bar-line" />
+          <span className="text-[15px] font-bold text-tl-on-bar">
             Record No. {/* Min width, so History stays put as the number changes. */}
             <b className="inline-block min-w-10 text-right tabular-nums text-white">{state.recordNo || "—"}</b>
           </span>
@@ -206,10 +206,10 @@ export function ShalwarKameezForm() {
       />
 
       <AlertDialog open={form.pendingNav !== null} onOpenChange={(open) => !open && form.cancelNavigation()}>
-        <AlertDialogContent className="w-full max-w-sm gap-3 rounded-[10px] border border-[#DDD8CC] bg-white p-5 shadow-xl">
+        <AlertDialogContent className="w-full max-w-sm gap-3 rounded-[10px] border border-tl-edge bg-tl-panel p-5 shadow-xl">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-[14px] font-bold text-[#1B2233]">Discard unsaved changes?</AlertDialogTitle>
-            <AlertDialogDescription className="text-[12px] text-[#565D70]">
+            <AlertDialogTitle className="text-[14px] font-bold text-tl-ink">Discard unsaved changes?</AlertDialogTitle>
+            <AlertDialogDescription className="text-[12px] text-tl-soft">
               This order has changes that haven&apos;t been saved. Moving to the {form.pendingNav === "prev" ? "previous" : "next"}{" "}
               client will lose them.
             </AlertDialogDescription>

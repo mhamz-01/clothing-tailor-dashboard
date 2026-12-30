@@ -69,12 +69,12 @@ export function DiscardConfirmDialog({ prompt, onCancel, onConfirm }: DiscardCon
   const text = TEXT[prompt?.action ?? "clear"][unsaved ? "unsaved" : "clean"]
   return (
     <AlertDialog open={prompt !== null} onOpenChange={(open) => !open && onCancel()}>
-      <AlertDialogContent className="w-full max-w-md gap-3 rounded-[10px] border border-[#DDD8CC] bg-white p-5 shadow-xl">
+      <AlertDialogContent className="w-full max-w-md gap-3 rounded-[10px] border border-tl-edge bg-tl-panel p-5 shadow-xl">
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-[16px] font-bold text-[#1B2233]">
+          <AlertDialogTitle className="text-[16px] font-bold text-tl-ink">
             {text.title}
           </AlertDialogTitle>
-          <AlertDialogDescription className={unsaved ? "text-[13px] font-semibold text-[#A12B1D]" : "text-[13px] text-[#565D70]"}>
+          <AlertDialogDescription className={unsaved ? "text-[13px] font-semibold text-tl-danger" : "text-[13px] text-tl-soft"}>
             {text.body}
           </AlertDialogDescription>
         </AlertDialogHeader>

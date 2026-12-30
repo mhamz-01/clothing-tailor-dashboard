@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { CHOICE_LABEL_CLASS, RadioMark } from "@/components/tailor-shared/choice-marks"
 import type { RadioItem } from "@/types/shalwar-kameez"
+import { cn } from "@/lib/utils"
 
 interface RadioOptionGroupProps {
   title: string
@@ -20,7 +21,10 @@ interface RadioOptionGroupProps {
 
 // Rows sit inside a shared option card (see OptionCard) separated by dividers,
 // so a row carries no border, background or radius of its own.
-const ROW_CLASS = "flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-[#F7F4EA]"
+const ROW_CLASS = "flex flex-auto items-stretch"
+
+// The group's name on its own tint, so the names read as one column down the card.
+const TITLE_CLASS = "flex w-[118px] shrink-0 items-center bg-tl-tint px-2.5 font-extrabold text-tl-bar"
 
 // One bordered row per single-select option group (pocket, bain/gala, collar,
 // daman) — each maps to a `*_type_id` FK in the schema. Mirrors the Claude
@@ -35,15 +39,12 @@ export function RadioOptionGroup({ title, titleUr, name, options, trailingSlot, 
   return (
     <div className={ROW_CLASS}>
       {titleUr ? (
-        <span className="flex w-28 shrink-0 flex-col gap-0.5">
-          <span className="font-[family-name:var(--font-naskh)] text-[18px] font-bold text-[#1B2233]" dir="rtl">{titleUr}</span>
-        </span>
+        <span className={cn(TITLE_CLASS, "font-[family-name:var(--font-naskh)] text-[20px]")} dir="rtl">{titleUr}</span>
       ) : (
-        <span className="flex w-28 shrink-0 flex-col gap-0.5">
-          <span className="text-[12px] font-bold tracking-[0.06em] text-[#1B2233] uppercase">{title}</span>
-        </span>
+        <span className={cn(TITLE_CLASS, "text-[17px] leading-tight")}>{title}</span>
       )}
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1 gap-y-1">
+      <div className="flex min-w-0 flex-1 items-center gap-2 py-2 pr-3 pl-1.5">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
         {options.map((option, index) => (
           <label key={option.value} className={CHOICE_LABEL_CLASS}>
             <input
@@ -66,6 +67,7 @@ export function RadioOptionGroup({ title, titleUr, name, options, trailingSlot, 
         ))}
       </div>
       {trailingSlot}
+      </div>
     </div>
   )
 }

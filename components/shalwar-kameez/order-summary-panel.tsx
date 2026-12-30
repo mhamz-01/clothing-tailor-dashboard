@@ -1,4 +1,5 @@
 import { ButtonTypePanel } from "@/components/tailor-shared/button-type-panel"
+import { PANEL_CLASS, PanelHeading } from "@/components/tailor-shared/panel"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { FIELD_CLASS, NO_SPINNER_CLASS } from "@/lib/constants/shalwar-kameez"
@@ -39,8 +40,8 @@ function placeholderFor(defaultAmount: number): string | undefined {
   return defaultAmount ? String(defaultAmount) : undefined
 }
 
-const labelClass = "text-[16px] font-bold text-[#2A3550]"
-const fieldClass = cn(FIELD_CLASS, "h-[22px] text-right tabular-nums")
+const labelClass = "text-[16px] font-extrabold text-tl-bar"
+const fieldClass = cn(FIELD_CLASS, "h-[26px] text-right tabular-nums")
 
 // Bottom half of the right column: amounts on the left, Button Type list on
 // the right, in one bordered box. Mirrors the Claude Design spec (Shalwar
@@ -49,10 +50,12 @@ const fieldClass = cn(FIELD_CLASS, "h-[22px] text-right tabular-nums")
 export function OrderSummaryPanel({ order, onOrderFieldChange, tailoringAmount, defaultAmounts, total, balance, buttonOptions }: OrderSummaryPanelProps) {
   return (
     <div
-      className="flex shrink-0 gap-2 rounded-lg border border-[#857F70] bg-white p-[9px] shadow-[0_1px_3px_rgba(31,42,68,0.12)]"
+      className={cn(PANEL_CLASS, "shrink-0")}
       data-nav-container
       onKeyDown={handleGridArrowKeyDown}
     >
+      <PanelHeading en="Bill" ur="بل" />
+      <div className="flex gap-2 p-[9px]">
       <div className="flex flex-1 flex-col gap-1.5">
         <div className="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1.5">
           <Label className={labelClass}>Suit Qty</Label>
@@ -86,7 +89,7 @@ export function OrderSummaryPanel({ order, onOrderFieldChange, tailoringAmount, 
             value={tailoringAmount}
             readOnly
             title="Set from Settings — base amount × Suit Qty"
-            className={cn(fieldClass, NO_SPINNER_CLASS, "bg-[#F1EEE6] text-[#444C60]")}
+            className={cn(fieldClass, NO_SPINNER_CLASS, "bg-tl-tint text-tl-soft")}
             data-nav-row={2}
             data-nav-col={AMOUNT_NAV_COL}
           />
@@ -125,9 +128,9 @@ export function OrderSummaryPanel({ order, onOrderFieldChange, tailoringAmount, 
           />
         </div>
 
-        <div className="mt-0.5 grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1.5 border-t border-[#D9D4C6] pt-1.5">
-          <Label className="text-[13px] font-bold text-[#1B2233]">Total</Label>
-          <div className="flex h-6 items-center justify-end rounded-[3px] border border-[#1F2A44] bg-white px-1.5 text-[14px] font-bold tabular-nums text-[#1B2233]">
+        <div className="mt-0.5 grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1.5 border-t border-tl-rule pt-1.5">
+          <Label className="text-[16px] font-extrabold text-tl-bar">Total</Label>
+          <div className="flex h-7 items-center justify-end rounded-[5px] border border-tl-edge bg-tl-tint px-1.5 text-[16px] font-extrabold tabular-nums text-tl-bar">
             Rs {total.toFixed(2)}
           </div>
 
@@ -141,8 +144,8 @@ export function OrderSummaryPanel({ order, onOrderFieldChange, tailoringAmount, 
             data-nav-col={AMOUNT_NAV_COL}
           />
 
-          <Label className="text-[13px] font-bold text-[#1B2233]">Balance</Label>
-          <div className="flex h-6 items-center justify-end rounded-[3px] border border-[#1F2A44] bg-[#1F2A44] px-1.5 text-[14px] font-bold tabular-nums text-white">
+          <Label className="text-[16px] font-extrabold text-tl-bar">Balance</Label>
+          <div className="flex h-7 items-center justify-end rounded-[5px] border border-tl-main bg-tl-main px-1.5 text-[16px] font-extrabold tabular-nums text-white">
             Rs {balance.toFixed(2)}
           </div>
         </div>
@@ -154,6 +157,7 @@ export function OrderSummaryPanel({ order, onOrderFieldChange, tailoringAmount, 
         leftFallbackRow={AMOUNT_LAST_ROW}
         leftFallbackCol={AMOUNT_NAV_COL}
       />
+      </div>
     </div>
   )
 }
