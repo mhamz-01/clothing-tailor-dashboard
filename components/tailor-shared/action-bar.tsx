@@ -23,8 +23,8 @@ const outlinedBtn = `${baseBtn} border-tl-main bg-tl-field text-tl-bar hover:bg-
 // The only amber button on the sheet: Save is what every order ends with.
 const saveBtn = `${baseBtn} border-tl-accent bg-tl-accent px-7 text-tl-accent-ink hover:border-tl-accent-hover hover:bg-tl-accent-hover focus-visible:ring-tl-main`
 
-// Full-width row below the columns, grouped by job: finish the order, move between
-// clients, then the ones that lose work (Clear, Delete, Exit) kept away from Save.
+// Full-width row below the columns: Print Receipt on the left, the rest centred.
+// The equal flex-1 sides keep that group in the middle of the sheet.
 export function ActionBar({
   onPrintReceipt,
   onSave,
@@ -39,31 +39,29 @@ export function ActionBar({
   deleteDisabled = false,
 }: ActionBarProps) {
   return (
-    <div className="flex shrink-0 items-center justify-center gap-10">
-      <div className="flex gap-2">
-        <button type="button" onClick={onSave} className={saveBtn}>
-          Save
-        </button>
-        <button type="button" onClick={onPrint} className={outlinedBtn}>
-          Print
-        </button>
-        <button type="button" onClick={onPrintReceipt} className={outlinedBtn}>
+    <div className="flex shrink-0 items-center gap-2">
+      <div className="flex flex-1">
+        <button type="button" onClick={onPrintReceipt} className={`${outlinedBtn} flex items-center gap-1.5`}>
+          <svg aria-hidden width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4">
+            <rect x="3" y="8" width="8" height="4" />
+            <path d="M4 8V3h6v5M4 3h6" />
+          </svg>
           Print Receipt
         </button>
       </div>
 
       <div className="flex gap-2">
+        <button type="button" onClick={onSave} className={saveBtn}>
+          Save
+        </button>
         <button type="button" onClick={onPrev} disabled={prevDisabled} className={outlinedBtn}>
           Prev
         </button>
         <button type="button" onClick={onNext} disabled={nextDisabled} className={outlinedBtn}>
           Next
         </button>
-      </div>
-
-      <div className="flex gap-2">
-        <button type="button" onClick={onClear} className={outlinedBtn}>
-          Clear
+        <button type="button" onClick={onPrint} className={outlinedBtn}>
+          Print
         </button>
         {onDelete && (
           <button type="button" onClick={onDelete} disabled={deleteDisabled} className={outlinedBtn}>
@@ -73,7 +71,12 @@ export function ActionBar({
         <button type="button" onClick={onExit} className={outlinedBtn}>
           Exit
         </button>
+        <button type="button" onClick={onClear} className={outlinedBtn}>
+          Clear
+        </button>
       </div>
+
+      <div className="flex-1" />
     </div>
   )
 }
