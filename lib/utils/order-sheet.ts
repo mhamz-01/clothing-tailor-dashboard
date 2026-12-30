@@ -286,7 +286,9 @@ function designItem(
   // (e.g. the whole sheet is otherwise empty except Collar). Bailing out
   // early on `!item` here used to swallow that note along with the rest of
   // an empty Kuf slot.
-  if ((!item || (!item.imageSrc && !item.size)) && opts.belowNote === undefined) return ""
+  // Same for `aboveSizeNote`: "5 Button" prints even with no Button Patti
+  // style or size.
+  if ((!item || (!item.imageSrc && !item.size)) && opts.belowNote === undefined && !opts.aboveSizeNote) return ""
   const lines = sizeLines(item ? item.size : null)
   const sizeModifierClass = opts.imageSizeClass ?? (opts.large ? "ditem-image-lg" : "")
   // `imagePosClass` is separate from the size classes above on purpose --
@@ -321,8 +323,11 @@ function designItem(
       : ""
     const sizeBlock =
       sizeLinesBlock || aboveSizeNoteBlock ? `<div class="ditem-sizes">${aboveSizeNoteBlock}${sizeLinesBlock}</div>` : ""
+    // A size with no style picked keeps the picture's empty box, so the size
+    // prints in its usual spot instead of sliding left onto other pictures.
+    const imageSpace = imageBlock || (sizeBlock ? `<div class="${imageClass}"></div>` : "")
     return `<div class="ditem ditem-row">
-      <div class="ditem-main">${imageBlock}${belowNoteBlock}</div>
+      <div class="ditem-main">${imageSpace}${belowNoteBlock}</div>
       ${sizeBlock}
     </div>`
   }
