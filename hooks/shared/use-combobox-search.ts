@@ -42,6 +42,7 @@ export function useComboboxSearch<T>({ items, getLabel, isDisabled, onSelect }: 
     setFocusedIndex(-1)
   }
 
+  // 
   function handleKeyDown(e: KeyboardEvent) {
     if (!isOpen) return
     if (e.key === "ArrowDown") {
