@@ -47,10 +47,8 @@ import { orderSheetTitle } from "@/lib/utils/print-window"
 // Deliberately dropped versus the previous version, because the reference
 // form has no place for them ("nothing extra" per the brief this replaced):
 // Phone No and every style flag other than Kaj Patti/Kaf
-// Dboty/Shalwar Zip/Large Buttons/5 Btn/No Lbl/2 Jeb/Fancy Button/Shoulder Down (so Btn Dboty and No
-// Jeb still never appear on this sheet even when checked -- No Jeb instead
-// silently swaps in Jaib's "no pocket" design image, per the hook that
-// builds this data). If any of those turn out to still be needed, that's a
+// Dboty/Shalwar Zip/Large Buttons/5 Btn/No Lbl/2 Jeb/Fancy Button/Shoulder Down and the two Bookram
+// notes. If any of those turn out to still be needed, that's a
 // real omission to flag, not something this file tries to guess back in.
 //
 // No Lbl/2 Jeb and the free-text Note reappeared later (client request) --
@@ -147,7 +145,11 @@ export interface OrderSheetData {
   // measurements table, only when checked.
   fancyButton: boolean
   shoulderDown: boolean
-  // No Lbl/2 Jeb style flags and the free-text Note -- none of these join
+  // Shalwar Kameez only: Urdu notes, printed between Bain/Gala and Collar, and
+  // to the right of Kuf.
+  threeSpinBookram: boolean
+  kufDoubleBookram: boolean
+  // No Lbl/2 Jeb (2 Jeb: Shirt only) and the free-text Note -- none of these join
   // the design-area flow (see the file-header comment); they print as
   // stacked lines pinned to the page's bottom-left corner instead.
   noLbl: boolean
@@ -359,7 +361,7 @@ function silaiBlock(labels: string[]): string {
 // leave out of print by default.
 const NO_LBL_CROSS = `<svg class="no-lbl-cross" viewBox="0 0 10 10" aria-label="No Lbl"><path d="M1 1 L9 9 M9 1 L1 9" /></svg>`
 
-// Design 9 is the crossed-out "no pocket" picture, also used for No Jeb.
+// Design 9 is the crossed-out "no pocket" picture.
 const NO_POCKET_IMAGE = PART_DESIGN_IMAGES.jaib.find((image) => image.value === "9")?.src
 
 // Without a pocket picture to mark, No Lbl falls back to text in .note-pin.
@@ -474,6 +476,13 @@ export function buildOrderSheetHtml(data: OrderSheetData): string {
   .dslot.pos-collar { position: relative; top: -6mm; left: -8mm; }
   .dslot.pos-shalwarzip { position: relative; top: -4mm; left: 6mm; }
   .dslot.pos-daman { position: relative; top: 0mm; left: -18mm; }
+
+  /* Bookram notes (client request). Absolute within their own row, so they add
+     no flow height and never move the pictures around them. */
+  .drow.has-bookram { position: relative; }
+  .bookram { position: absolute; font-size: 17px; font-weight: 900; -webkit-text-stroke: 0.3px #000; line-height: 1.9; text-align: center; white-space: nowrap; }
+  .bookram.spin { top: 5mm; left: 26mm; width: 26mm; }
+  .bookram.kuf { top: 0mm; right: 0mm; width: 28mm; }
 
   .dslot { flex: 1; min-width: 0; display: flex; }
   .dslot.left { justify-content: flex-end; }
@@ -734,13 +743,14 @@ export function buildOrderSheetHtml(data: OrderSheetData): string {
       </div>
 
       <div class="design-area">
-        <div class="drow gap-lg spread tight-below pos-row1">
+        <div class="drow gap-lg spread tight-below pos-row1 has-bookram">
           <div class="dslot left pos-bain"><div class="bain-slot">${designItem(data.bain, "top", {
             large: true,
             imagePosClass: data.bainIsGolGala ? "pos-bain-img-golgala" : "pos-bain-img",
             sizePosClass: data.bainIsGolGala ? "pos-bain-size-golgala" : "pos-bain-size",
           })}</div></div>
           <div class="dslot right pos-collar">${designItem(data.collar, "left", { imageSizeClass: "ditem-image-collar", imagePosClass: "pos-collar-img", sizePosClass: "pos-collar-size" })}</div>
+          ${data.threeSpinBookram ? `<div class="bookram spin" dir="rtl">3 سپن بکرم</div>` : ""}
         </div>
 
         <div class="drow gap-below-row2 pos-row2">
@@ -772,7 +782,7 @@ export function buildOrderSheetHtml(data: OrderSheetData): string {
           })}</div>
         </div>
 
-        <div class="drow">
+        <div class="drow has-bookram">
           <div class="dslot left"><div class="kajpatti-slot">${designItem(data.kajPatti, "top", {
             imageSizeClass: "ditem-image-kajpatti",
             imagePosClass: "pos-kajpatti-img",
@@ -786,6 +796,7 @@ export function buildOrderSheetHtml(data: OrderSheetData): string {
               belowNoteClass: "pos-kafdboty-note",
             })}
           </div>
+          ${data.kufDoubleBookram ? `<div class="bookram kuf" dir="rtl">کف ڈبل بکرم</div>` : ""}
         </div>
 
         <div class="drow spread">

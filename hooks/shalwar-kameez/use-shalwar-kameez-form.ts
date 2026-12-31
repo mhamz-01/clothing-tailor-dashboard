@@ -72,11 +72,11 @@ function createInitialState(): ShalwarKameezFormState {
       btnDboty: false,
       noLbl: false,
       kajPatti: false,
-      twoJeb: false,
-      noJeb: false,
       fiveBtn: false,
       fancyButton: false,
       shoulderDown: false,
+      threeSpinBookram: false,
+      kufDoubleBookram: false,
     },
     partDesigns: PART_DESIGNS.map((definition) => ({ ...definition, size1: "", size2: "", designNo: "" })),
     radios: { pocket: "", bain: "", collar: "", daman: "" },
@@ -702,17 +702,13 @@ export function useShalwarKameezForm() {
         .map((key) => STYLE_FLAG_DB_CODES[key]),
     ]
 
-    // "No Jeb" always saves as design_no 9 (pockets/pocket9.jpg, the client's
-    // designated "no pocket" design) regardless of what's in the Jaib row's
-    // Design # box -- the checkbox is deliberately kept from touching that
-    // field on screen, so this override only happens here at save time.
     const partDesigns: PartDesignInput[] = state.partDesigns
-      .filter((row) => row.designNo.trim() || row.size1.trim() || row.size2.trim() || (row.key === "jaib" && state.styleFlags.noJeb))
+      .filter((row) => row.designNo.trim() || row.size1.trim() || row.size2.trim())
       .map((row) => ({
         partType: PART_TYPE_DB_CODES[row.key],
         size1: toNullableString(row.size1),
         size2: toNullableString(row.size2),
-        designNo: row.key === "jaib" && state.styleFlags.noJeb ? 9 : toNullableInt(row.designNo),
+        designNo: toNullableInt(row.designNo),
       }))
 
     const input: CreateShalwarKameezOrderInput = {

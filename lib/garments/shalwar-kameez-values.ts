@@ -42,11 +42,11 @@ function styleValuesFromOrder(data: LatestClientOrder): ShalwarKameezStyleValues
       btnDboty: flagCodes.has(STYLE_FLAG_DB_CODES.btnDboty),
       noLbl: flagCodes.has(STYLE_FLAG_DB_CODES.noLbl),
       kajPatti: flagCodes.has(STYLE_FLAG_DB_CODES.kajPatti),
-      twoJeb: flagCodes.has(STYLE_FLAG_DB_CODES.twoJeb),
-      noJeb: flagCodes.has(STYLE_FLAG_DB_CODES.noJeb),
       fiveBtn: flagCodes.has(STYLE_FLAG_DB_CODES.fiveBtn),
       fancyButton: flagCodes.has(STYLE_FLAG_DB_CODES.fancyButton),
       shoulderDown: flagCodes.has(STYLE_FLAG_DB_CODES.shoulderDown),
+      threeSpinBookram: flagCodes.has(STYLE_FLAG_DB_CODES.threeSpinBookram),
+      kufDoubleBookram: flagCodes.has(STYLE_FLAG_DB_CODES.kufDoubleBookram),
     },
     partDesigns: PART_DESIGNS.map((definition) => {
       const match = partByType.get(PART_TYPE_DB_CODES[definition.key])

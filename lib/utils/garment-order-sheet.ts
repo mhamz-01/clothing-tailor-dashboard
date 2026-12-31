@@ -209,6 +209,8 @@ function buildShirtSheetHtml(data: GarmentOrderSheetData): string {
     fancyButton: has("fancy_button"),
     shoulderDown: has("shoulder_down"),
     noLbl: has("no_lbl"),
+    threeSpinBookram: false, // Shalwar Kameez only
+    kufDoubleBookram: false,
     twoJeb: has("2_jeb"),
     note: values.note,
   })

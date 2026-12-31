@@ -38,11 +38,10 @@ export function buildShalwarKameezSheetHtml(values: ShalwarKameezValues, header:
   // Button Patti passes "-" instead so its Length/Width prints as one
   // "12-1 3/4" line rather than stacking (client request) -- sizeLines()
   // only splits on " / ", so a "-"-joined string naturally stays single-line.
-  function partDesignItem(key: PartDesignKey, labelUr: string, forcedDesignNo?: string, separator = " / ", reverseSizes = false) {
+  function partDesignItem(key: PartDesignKey, labelUr: string, separator = " / ", reverseSizes = false) {
     const row = values.partDesigns.find((r) => r.key === key)
     if (!row) return null
-    const designNo = forcedDesignNo ?? row.designNo
-    const image = PART_DESIGN_IMAGES[key].find((option) => option.value === designNo)
+    const image = PART_DESIGN_IMAGES[key].find((option) => option.value === row.designNo)
     const sizes = [row.size1 && formatSizeLabel(row.size1), row.size2 && formatSizeLabel(row.size2)]
     const sizeText = (reverseSizes ? sizes.reverse() : sizes).filter(Boolean).join(separator) || null
     if (!image && !sizeText) return null
@@ -91,23 +90,17 @@ export function buildShalwarKameezSheetHtml(values: ShalwarKameezValues, header:
     ? { imageSrc: DAMAN_IMAGES[damanSelected.value] ?? null, label: damanSelected.label, size: null }
     : null
 
-  // "No Jeb" always renders as design 9 (pockets/pocket9.jpg, the client's
-  // designated "no pocket" design) regardless of whatever's actually typed
-  // in the Jaib row's Design # box -- same override handleSave already
-  // applies at save time, mirrored here so the print sheet matches what
-  // actually gets saved. Size1/Size2 are left untouched by this override,
-  // same as at save time -- only the image changes.
   // Jaib's two size lines print in reverse order (size2 above size1) --
   // client request, same as Kuf below, opposite of Bazu's natural
   // size1-then-size2 stack.
-  const jaibItem = partDesignItem("jaib", "جیب", values.styleFlags.noJeb ? "9" : undefined, " / ", true)
-  const buttonPattiItem = partDesignItem("buttonPatti", "بٹن پٹی", undefined, "-")
+  const jaibItem = partDesignItem("jaib", "جیب", " / ", true)
+  const buttonPattiItem = partDesignItem("buttonPatti", "بٹن پٹی", "-")
   // Kuf's two size lines print in reverse order (size2 above size1) --
   // client request, same as Jaib above and Bazu below.
-  const cuffItem = partDesignItem("kuf", "کف", undefined, " / ", true)
+  const cuffItem = partDesignItem("kuf", "کف", " / ", true)
   // Bazu's two size lines print in reverse order (size2 above size1) --
   // client request, same as Jaib/Kuf above.
-  const bazuItem = partDesignItem("bazu", "بازو", undefined, " / ", true)
+  const bazuItem = partDesignItem("bazu", "بازو", " / ", true)
 
   // Kaj Patti/Large Buttons have no confirmed per-item image beyond
   // STYLE_FLAG_IMAGES -- shown as a label-only slot when checked, same
@@ -149,7 +142,9 @@ export function buildShalwarKameezSheetHtml(values: ShalwarKameezValues, header:
     fancyButton: values.styleFlags.fancyButton,
     shoulderDown: values.styleFlags.shoulderDown,
     noLbl: values.styleFlags.noLbl,
-    twoJeb: values.styleFlags.twoJeb,
+    threeSpinBookram: values.styleFlags.threeSpinBookram,
+    kufDoubleBookram: values.styleFlags.kufDoubleBookram,
+    twoJeb: false, // Shirt only
     note: values.note,
   })
 }

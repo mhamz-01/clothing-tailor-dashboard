@@ -17,7 +17,8 @@ const COLUMNS_CLASS: Record<2 | 3 | 4 | 5, string> = {
   2: "grid grid-cols-2 gap-x-1 gap-y-1",
   3: "grid grid-cols-3 gap-x-1 gap-y-1",
   4: "grid grid-cols-4 gap-x-1 gap-y-1",
-  5: "grid grid-cols-5 gap-x-1 gap-y-1",
+  // Sized to their labels: equal fifths are too narrow for "Kuf Double Bookram".
+  5: "grid grid-cols-[repeat(5,auto)] gap-x-1 gap-y-1",
 }
 
 // Reused for every plain checkbox list on the form — same look, different

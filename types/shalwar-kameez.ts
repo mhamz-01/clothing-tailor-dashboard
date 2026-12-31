@@ -23,7 +23,7 @@ export interface MeasurementDefinition {
 
 export type BasicCheckKey = "isLargeButtons" | "shalwarZip"
 
-export type StyleFlagKey = "kafDboty" | "btnDboty" | "noLbl" | "kajPatti" | "twoJeb" | "noJeb" | "fiveBtn" | "fancyButton" | "shoulderDown"
+export type StyleFlagKey = "kafDboty" | "btnDboty" | "noLbl" | "kajPatti" | "fiveBtn" | "fancyButton" | "shoulderDown" | "threeSpinBookram" | "kufDoubleBookram"
 
 export interface CheckDefinition<K extends string> {
   key: K
